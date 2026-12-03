@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>8×8 MicroLED 通信阵列的供电与邻道耦合</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="88-microled">8×8 MicroLED 通信阵列的供电与邻道耦合</h1>
+<p>这次沿用 <a href="../driver-ab-20261118/README.md">B 最终版 46 管电路</a>，每个发送器含 6/3 µm 单位镜像管、36 fF 前馈、独立隔离/钳位、实际参考放大器和 2.5 V 外部精密基准。20 µm 黄光 MicroLED 的静态 I–V 沿用公开数据拟合，200 fF 结电容、200 ps 发光时间常数及 1 GHz 接收响应是冻结的模型参数。载流分量经过发光和接收两级低通后，按 62.5 µAeq 门槛判决。</p>
+<h2 id="64">64 路共享什么</h2>
+<p><img alt="一个共享 VDD 网络驱动多路本地发送器" src="microled-shared-supply.png" /></p>
+<p>每路保留原有电路和 LED 封装。VDD 网络使用 1 Ω 和 2 nH 供电支路、0.2 Ω 串联 ESR 及 100 nF 本地电容。VIN 的供电支路为 0.25 Ω 和 0.5 nH，同样使用一只带 0.2 Ω ESR 的 100 nF 电容。VLED、VREF 从固定外部源分别经过 0.25 Ω 和 0.2 Ω 公共阻抗。每条数据线有各自的源、100 Ω 外部源阻抗和既有的片内输入级。供电网络按原单路台架的数值由所有活动通道共用，地理想。本实验仍需以实际封装、地回路和布线提取替换这些公共阻抗。</p>
+<p>在同相激励下，完全对称支路的电流相加，每条支路经历相同的轨电压。因此可将共享阻抗乘以活动数、共享电容除以活动数，在一条代表支路内求得同一结果。显式四路和该等效解在相同 1.6 Gb/s 短窗中的时间余量相差 0.00066 ps。独立数据试验直接实例化每条通道，64 路共使用 2,944 只驱动 MOS。非活动通道按断电且无光处理。</p>
+<h2 id="64_1">相同中心数据，观察 64 路同时启动传输</h2>
+<p>并发数为 1、4、16、64。独立数据由各自固定种子生成，中心通道始终重放同一码段。四邻的耦合系数以直接通道的接收幅度归一化。例如，每个近邻 1% 代表接收端额外叠加各个开启近邻的 1% 光电信号，直流与交流分量都保留。门槛、增益、采样相位均冻结。</p>
+<p><img alt="依次增加活动通道数以及不同物理位置的时间余量" src="microled-array.png" /></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th style="text-align: right;">活动通道数</th>
+<th style="text-align: right;">最低 VDD（V）</th>
+<th style="text-align: right;">零光串扰中心时间余量（ps）</th>
+<th style="text-align: right;">每个近邻耦合 1% 时中心时间余量（ps）</th>
+<th style="text-align: right;">1% 时通过的通道</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3.2997</td>
+<td style="text-align: right;">218.79</td>
+<td style="text-align: right;">218.79</td>
+<td style="text-align: right;">1/1</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3.2989</td>
+<td style="text-align: right;">218.78</td>
+<td style="text-align: right;">207.61</td>
+<td style="text-align: right;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3.2964</td>
+<td style="text-align: right;">218.62</td>
+<td style="text-align: right;">197.01</td>
+<td style="text-align: right;">8/16</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">3.2875</td>
+<td style="text-align: right;">217.93</td>
+<td style="text-align: right;">196.37</td>
+<td style="text-align: right;">13/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 64 路独立数据下，典型工况每个近邻耦合 0.5% 时全部 64 路通过，中心为 207.65 ps。升至 1% 时 5,632 个评分码元仍全部读对，但只有 13 路同时满足幅度和时间门槛。升至 3% 时仍没有位错，却已没有一路保有规定余量。原供电网络本身的影响可用零光串扰行读出。</p>
+<p>64 路的 128 位起始窗从源端取得约 76.96 mW，按尝试净位折合 0.752 pJ。与此同时两个公共去耦电容平均每个尝试净位释放约 0.356 pJ。将这些短窗数字直接乘到较长运行时间会低估持续供电。相同独立数据在 3.2 Gb/s 时，零光串扰下全阵列 681/5632 位错误，中心为 12/88，没有通道满足全部门槛。</p>
+<p>显式阵列运行 128 个线路位，表中同相与独立码均对第 32–119 位的 88 个码元评分。每条通道使用同速率单路训练得到的固定相位。评分要求零观察错、至少 7.5 µAeq 幅度余量和 0.37 UI 单侧时间余量。短窗分别从直流工作点起算，两只共享 100 nF 电容的储能在窗口内明显变化，所列输入供能只适用于此启动片段。完整帧能耗和短窗供能需分别读取。<a href="../../../evidence/array8-microled/summary.json">逐通道数据与七类源端口能量</a></p>
+<p><img alt="同一码段下的电源压降与接收信号" src="microled-waveform.png" /></p>
+<h2 id="221-ps">慢热低压的 2.21 ps 经得起多少扰动</h2>
+<p>把归档的细步长完整恢复帧单独作为光学敏感性试验，重建四个同步近邻的泄漏光，在零耦合时复现 202.209 ps。每个近邻按 0.1% / 0.25% / 1% 的直接响应计，单侧时间分别为 200.226 / 197.268 / 182.768 ps。光学增益、直流跟踪和门槛冻结是形成这一结果的条件。同步邻道泄漏既提高“1”的幅度，也会把“0”及边沿抬高，改变阈值交点的位置。实际封装可承受的串扰需要结合光路测量、接收增益和背景光校准重新预算。<a href="../../../evidence/array8-microled/slow-hot-optical.json">慢热完整帧光灵敏度</a></p>
+<p>将 64 个完全相同的通道接到同一供电网络并同步发送相同码流，在慢热低压下重跑 5.12 µs 的完整故障和恢复。训练相位与单路同为 1.921875 UI，恢复帧在零光串扰下有 0/4096 错、15.049 µAeq、202.974 ps。单路同角为 15.374 µAeq、202.211 ps。供电变化使两种余量朝不同方向移动。64 路恢复帧从源端取 112.39 mW，折合 1.098 pJ/尝试净位。在此电气波形上让四个近邻各额外耦合 0.1% 或 0.25%，时间余量成为 200.966 和 197.975 ps。后一条件虽仍无位错，却跌破 200 ps。<a href="../../../evidence/array8-microled/slow-hot-array.json">64 路慢热同相故障回归</a></p>
+<p>进一步给每 16 路配置一组同值供电支路和去耦电容，将 64 路共用一组与 4 组各供 16 路的方案置于相同慢热、同相和恢复条件。分组使全程最低 VDD 由 3.10685 V 升至 3.12789 V，零光串扰幅度余量由 15.049 升至 15.296 µAeq。单侧时间却由 202.974 微降至 202.380 ps，每个近邻耦合 0.25% 时仅 197.423 ps，4096 载荷位仍全部读对。恢复帧源端功率由 112.39 增至 112.74 mW，每尝试净位由 1.098 增至 1.101 pJ。分组增加了独立供电支路，总去耦电容增至原先四倍。这种改动改善了压降，时间门槛仍需从光路隔离和接收阈值校准入手。<a href="../../../evidence/array8-microled/slow-hot-four-banks.json">四组供电完整故障回归</a></p>
+<h2 id="32-gbs">单路能达到净 3.2 Gb/s 吗</h2>
+<p>在同一套 TT 晶体管电路只改变码元周期，保持 20 ps 命令边沿、20 µm 负载、200 ps 光学极点与 1 GHz 接收极点。完整 4,736 个线路位含 4,096 个载荷位，各级诊断仅用训练码元选择本级相位。直接观察 LED 导电电流时，载荷零错，时间余量 109.84 ps。经过光学极点后载荷仍零错，时间余量只剩 27.66 ps。再经过接收低通，训练段 43 错，载荷段 496 错，幅度余量为 −11.435 µAeq。3.2 Gb/s 的每个尝试载荷位从源端获得 0.893 pJ，该点无法交付目标速率的数据。<a href="../../../evidence/array8-microled/summary.json">完整帧分级评分</a></p>
+<p><img alt="给定电流驱动下，发光响应和接收带宽的组合对采样余量的影响" src="microled-bandwidth.png" /></p>
+<p>先对 50 / 100 / 200 ps 与 1 / 2 / 4 GHz 做九组二因素试验，全部低于 100 ps 时间门槛。50 ps 与 4 GHz 组合已有 0/4096 载荷错，单侧时间仍只有 96.17 ps。进一步加入 25 ps 和 8 GHz 以搜寻过线点，25 ps 与 4 GHz 组合得到 101.99 ps，幅度 24.12 µAeq，两项均过线。这些是更换假设后的联合工作点。要验证实际器件，首先应在 25–100 µA 调制电流范围内测量偏置相关的光学频响，对接收器的带宽、噪声和功耗一并建模。3.2 Gb/s 的每位功耗还需包含能够实现该带宽的真实接收电路。<a href="../../../evidence/array8-microled/three-gbps-bandwidth.json">十六组灵敏度和全部失败点</a></p>
+<p><a href="../../../scripts/array8_microled/README.md">运行与恢复说明</a> · <a href="../../../evidence/array8-microled/validation.json">独立核验</a></p></main></body></html>

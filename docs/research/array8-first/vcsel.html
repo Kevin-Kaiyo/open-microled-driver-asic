@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>850 nm VCSEL 的 8×8 阵列试验</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="850-nm-vcsel-88">850 nm VCSEL 的 8×8 阵列试验</h1>
+<p><strong>一颗处于低码的激光器仍有约 3 mA 偏置。</strong> 因此，64 路板上即使只有一路传数据，另外 63 路的供电和漏进相邻探测器的光也值得计入。此次分别求解 64 套驱动同时连接的直流供电网，并用原有晶体管瞬态波形检验 64 个接收位置的光串扰。两项结果各有独立的输入和验收范围。<a href="../../../evidence/array8-vcsel/dc-mesh.json">直流求解结果</a> · <a href="../../../evidence/array8-vcsel/summary.json">光学与接收评分</a></p>
+<h2 id="_1">激光电源要从几处送入阵列？</h2>
+<p>用 ngspice 47 / KLU 实例化 64 份原有 GF180 CMOS 输入、3/7 mA 驱动、局部调节器、封装和 VCSEL 模型。慢工艺、85 °C、供电降低 5% 作用于硅驱动器，光源静态 I–V 继续采用图读的 25 °C 数据。激光电源从 3.135 V 经横纵相连的电阻网分别送入各单元原有的本地供电网络，地线和其他上游电源采用理想公共节点。每一段的电阻是敏感性变量。阵列的节距、金属截面和接触电阻仍需物理版图确定。<a href="../driver-pvt-20261117/README.md">上游电路及模型条件</a></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>棋盘图案，一半 3 mA，一半 7 mA</th>
+<th style="text-align: right;">最远电源压降</th>
+<th style="text-align: right;">支路电流最大偏差</th>
+<th style="text-align: right;">64 个位置在目标 ±1% 内</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>理想激光母线</td>
+<td style="text-align: right;">0 mV</td>
+<td style="text-align: right;">0.013%</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr>
+<td>每段 0.1 Ω，单角馈电</td>
+<td style="text-align: right;">67.28 mV</td>
+<td style="text-align: right;">0.013%</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr>
+<td>每段 0.5 Ω，单角馈电</td>
+<td style="text-align: right;">323.94 mV</td>
+<td style="text-align: right;">7.709%</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr>
+<td>每段 0.5 Ω，四角馈电</td>
+<td style="text-align: right;">57.25 mV</td>
+<td style="text-align: right;">0.013%</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr>
+<td>每段 1 Ω，单角馈电</td>
+<td style="text-align: right;">595.27 mV</td>
+<td style="text-align: right;">20.570%</td>
+<td style="text-align: right;">32</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="相同棋盘图案下，单角与四角馈电的64个激光电源节点直流压降" src="vcsel-dc-mesh.png" /></p>
+<p>单角馈电时，远端路径累积了许多单元的电流。四角馈电缩短路径并分担电流。对于每段 0.5 Ω 的单角网络，全低码时仍有 332.39 mV 压降，但 3 mA 档在 64 点都能维持。全高码时压降 315.99 mV，7 mA 档只有 4 点满足 ±1%，最弱单元为 6.4793 mA。高码工作点对输出电压余量要求更高。下一次布线应分别提取激光电源和回流的电阻，并读出局部稳压输出与镜像管漏源电压定位哪个器件先退出稳流区。</p>
+<h2 id="gds-64">把电源和回流都接到 GDS 的 64 个位置</h2>
+<p>第二组直流试验读取同一工程的 M2/M3 布线和 Via2 接触数，按典型方阻和单孔电阻生成 128 个供电与回流端点。每个端点接一份原驱动。激光正电源经过高边金属，各单元的控制器、输入缓冲管源/体和本地电容接各自回流端点。其他正电源、数字命令与两个精密设定源保留板端基准。这里测试的导线节距为 50 µm，电阻来自试验片几何和公开工艺典型值。发光器件的实体安装和接收光路仍是独立设计。<a href="../../../evidence/array8-vcsel/dc-gds.json">GDS 耦合直流实数与每点电流</a></p>
+<p>使用相同棋盘输入，理想供回流为 64/64 点达到目标。单主干底部馈入，地线最高抬升 <strong>289.90 mV</strong>，高于板端设置的 150 mV 电流基准，所有单元均超出 ±1%。部分电流接近模型的低端数值延拓，这个结果支持识别掉出工作区，不能用于预测漏光。更换每轨四主干、上下端馈入，最大回流抬升减至 <strong>75.55 mV</strong>，但板端设定的电流仍只有 <strong>0/64 点合格</strong>。最低的低档和高档各为 <strong>1.489、3.498 mA</strong>，供回路在同点的最大损失为 <strong>129.23 mV</strong>。</p>
+<p>0.15 V 基准在原电路中通过 50 Ω 设定约 3 mA。若把基准固定于板端地，而感测电阻的另一端在单元地，当地线抬高约 75 mV，感测电阻只分到约 75 mV。这个一阶估算能解释低档电流接近一半。在这两组网格实验中，重新分配正极电源只解决了部分压降，还需要给精密设定提供正确的本地参考。</p>
+<p><strong>分两步检查参考源和供电电阻。</strong> 保持四主干、上下端馈入，用理想差分缓冲使 150 mV 电流设定相对各自单元地保持固定。此时 32 个低码全部恢复，32 个高码仍不达标。把局部稳压器的 326.3 mV 设定也作相同处理，合格数升到 <strong>47/64</strong>，最弱高码为 <strong>6.748 mA</strong>。在两个本地参考均维持的条件下，继续把每根主干各行高度都设为理想供、回端点，得到 <strong>64/64</strong>。最后一次的最大正轨压降 30.12 mV、地抬升 35.84 mV。两项理想参考均须另行实现和计入能耗。逐行强馈电还要给出实际封装触点、供电路径和电流容量。各次改变电流也改变了线路压降，不能用空载压降替代实际求解。</p>
+<p><img alt="在同样四主干上下馈入时，原有板端参考、仅本地电流参考和两路本地参考下的64个发光器件工作点" src="vcsel-gds-reference.png" /></p>
+<h2 id="_2">相邻的光会让哪些接收位置先失去余量？</h2>
+<p>每个位置使用同一套冻结的电流、器件光学响应和 5 GHz 接收低通。串扰量定义为<strong>相同发光功率下，邻道信号到达本探测器的光功率与本通道直接收到的光功率之比</strong>。假定水平和垂直邻道的比值相同，斜对角邻道为其四分之一，其他位置为零。自通道增益固定。将各光源的功率贡献相加后才施加接收端等效单位的零点与定标，3 mA 的静态偏置光同样进入总和。该矩阵是线性强度叠加模型，假定器件彼此非相干、接收器未饱和。几何阵列对称，绝对光收集效率、空间分布、成像失准、通道传播时延和散斑仍待光学输入。</p>
+<p>每次选择居中的 1×1、2×2、4×4 或 8×8 活动区域。未参加调制的位置保持逻辑 0 和约 3 mA 偏置，中心固定在零基坐标 (3,3)。同相组发送相同码字。去相关组使用同一 PRBS15 序列的 64 个不同起始相位，各相位偏移 −32 至 +31 个线路 UI。它们重放相同驱动结构，不同位置的 MOS 随机失配和不同时钟源抖动有待建模。原始训练和 4,096 位载荷评分区间在所有移位后都位于原波形内部。所有通道沿用各自工况的原有单通道训练相位。判决门槛为 62.5 µAeq，接收要求单侧时间至少 0.37 UI、幅度至少 7.5 µAeq，训练与载荷均无错位。<strong>µAeq 是原接收模型的等效量</strong>，不代表实际探测器光电流。</p>
+<p><img alt="每个最近邻的耦合从零到百分之十时的中心时间余量，与63个低码待机单元带来的供能" src="vcsel-current-and-crosstalk.png" /></p>
+<p>SS 慢热低压、单通道净 6.4 Gb/s、64 路去相关时，中心通道的时间余量随最近邻串扰由 0、0.5%、1%、2% 分别变成 <strong>0.4053、0.3843、0.3603、0.3072 UI</strong>。1% 已跨过时间门槛，即使中心载荷尚无观察到的判错。2% 时逐一评估全部 64 个接收位置，最差为 0.3040 UI，基准接收器中满足所有要求的通道为 0/64。真实光耦合和时差可能使分界移动。</p>
+<h3 id="_3">测试一个可实现的接收修改</h3>
+<p>若各处的光耦合矩阵已经标定，则每个探测器可以使用自己的判决电平。在 64 路均活动时，以邻道低、高光功率的中点估算该探测器的额外直流分量，把这一分量加到原判决阈值。按 2% 的最近邻假设，中心阈值提高 8.543 µAeq。角落的邻道更少，所需修调更小。本轮沿用相同信号和采样时刻，阈值计算只用几何和标称两档光功率。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>64 路不同 PRBS 相位，最近邻串扰 2%</th>
+<th style="text-align: right;">原阈值通过数</th>
+<th style="text-align: right;">加阈值补偿后通过数</th>
+<th style="text-align: right;">最差单侧时间，前 → 后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>典型，净 8.8 Gb/s</td>
+<td style="text-align: right;">20/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.3348 → 0.3994 UI</td>
+</tr>
+<tr>
+<td>慢热低压，净 6.4 Gb/s</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.3040 → 0.3822 UI</td>
+</tr>
+<tr>
+<td>同工况，另一组 PRBS15 种子</td>
+<td style="text-align: right;">5/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.3316 → 0.4074 UI</td>
+</tr>
+<tr>
+<td>慢热低压，净 8.8 Gb/s</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0 → 0 UI</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="慢热中心通道的实际重放片段，灰区为采样点前后各0.37 UI，两条水平线分别是原阈值与补偿后阈值" src="vcsel-eye-wave.png" /></p>
+<p>将阈值补偿设为计算值的 75% 时，慢热 6.4 Gb/s 开发帧只剩 32/64 通道合格，最差 0.3639 UI。设为 125% 时该帧 64/64 合格。校准误差有方向性，单一帧通过不足以规定量产容差。</p>
+<p>改善来自去除邻道光的平均分量。邻道随数据变化的交流分量仍压缩眼图。慢热 8.8 Gb/s 在零串扰的原始电路中已经失去接收余量，改变判决电平仍无法补回内部切换速度。实际要实现此方案还需测量耦合矩阵及温漂、确定阈值 DAC 步进和调节范围、验证 TIA 输入共模与饱和，并计入接收器的功耗。每路 4,096 位的确定性重放只能检查此次码型的判决。</p>
+<h2 id="_4">连续偏置、功耗与热</h2>
+<p>慢热低压原型中，一路保持低码时，八个供能端口的正向总功率约 30.158 mW。一路以 6.4 Gb/s 调制约 37.767 mW。以每个单元完整复制原电路估算，63 路停在低码、1 路活动时仍需 <strong>1.938 W</strong>，折算每个尝试传出的有效位约 <strong>302.8 pJ</strong>。64 路全调制则约 <strong>2.417 W、5.901 pJ/bit</strong>。后者对应每路净 6.4 Gb/s 的输入负载。完整链路的实收吞吐、帧重发、光接收器与时钟分发能耗需要另外验证。</p>
+<p>若假设以上 2.417 W 全部作用于同一热节点，并把温升预算暂取 10 K，则该等效节点至环境的热阻需 ≤4.14 K/W。这是条件性封装预算。尚欠有源区大小、驱动芯片与 VCSEL 的热分配、对环境的热阻、邻近器件热阻矩阵、温变光电曲线，因而无法给出中心/边缘实际结温差。本实验没有求解热场。建议取得多点 L–I–V(T)、输入功率与近/远场光斑数据后，再确定低功耗休眠通道的重新起振延迟和工作时的阈值更新方式。</p>
+<h2 id="_5">复现方式</h2>
+<p>在仓库根目录恢复上游版本 <code>driver-pvt-20261117</code> 的 VCSEL 原始数据及其 PDK 依赖。源目录为 <code>build/driver-pvt-20261117/vcsel/cmd-r330/</code>。光重放读取 <code>tt25/full-net8.8-s40</code>、<code>sshotlow/full-net6.4-s40</code>、<code>sshotlow/full-net8.8-s40</code>、<code>sshotlow/holdout-full-net6.4-s40</code> 及相应的 <code>DC-L0</code>。晶体管阵列直流还读取 <code>sshotlow/DC-L1</code> 和继承的网络、模型。各文件和模型按历史清单核验。脚本将新的 8×8 原始网表、ngspice 日志、端口和逐通道评分写入 <code>build/array8-vcsel/</code>。</p>
+<pre><code class="language-sh">.venv/bin/python scripts/array8_vcsel/dc.py
+# GDS 试片应已由 scripts/array8_layout/run.py 生成，下面使用含 KLayout 的工程环境。
+build/layout/venv/bin/python scripts/array8_vcsel/dc_gds.py
+.venv/bin/python scripts/array8_vcsel/run.py
+.venv/bin/python scripts/array8_vcsel/verify.py
+</code></pre>
+<p>四组无串扰波形复现原来的错误位、幅度与时间余量。两个单元级直流工作点和 64 单元理想母线复现原单元电流。阵列直流影响与动态光串扰是分开执行的实验。要把两者结合，下一步应把实际供电寄生带回电路瞬态并重算发光电流，再用实测光学矩阵和接收器重验。<a href="../driver-pvt-20261117/reproduce.html">上游模型恢复</a> · <a href="../../../analog/models/vcsel_research_20261027/parameters.json">发光器件参数与论文图读来源</a></p></main></body></html>

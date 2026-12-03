@@ -1,5 +1,7 @@
 # Open MicroLED Driver ASIC
 
+**8×8 阵列首轮实验（2026-12-03）** · [图文研究报告](docs/research/array8-first/index.html) · [GitHub 阅读版](docs/research/array8-first/README.md) · [研发路线](docs/roadmap.md)。显示面向百万单色像素，高速 MicroLED 与 VCSEL 面向千级发射阵列。首轮考察 64 单元供电、PWM 低灰阶、并发数据和接收余量。
+
 **高速 MicroLED A/B 电路修订（2026-11-18）** · [研究报告](docs/research/driver-ab-20261118/index.html) · [PDF](docs/research/driver-ab-20261118/technical-stage-report.pdf) · [复现与数据](docs/research/driver-ab-20261118/reproduce.html)。B 将快冷重接保护与长沟道单位电流镜合入同一电路，检查 100 µA 精度、慢热恢复和数据下降沿。A 在封装与输出级之间加入电流取样与停车校准，并回归保护与接收。
 
 **工艺、温度与供电验证（2026-11-17）** · [图文报告](docs/research/driver-pvt-20261117/index.html) · [技术报告 PDF](docs/research/driver-pvt-20261117/technical-stage-report.pdf) · [复现与原始证据](docs/research/driver-pvt-20261117/reproduce.html)。在固定光源模型、封装代理和接收判据下，验证 MicroLED B 慢热低压关断与恢复，量化 A 的电流精度与前置驱动取舍，并比较 VCSEL 命令阻尼在净 8.8 / 6.4 Gb/s 下的应力、接收和全部供能源能耗。报告保留快冷恢复过冲、慢角高速失败和剩余精度缺口。
@@ -40,7 +42,7 @@ An independent, open platform for experimental R&D methodology validation and te
 
 **早期基础路径（历史状态，2026-10-05–07）**：从1 Pixel开始，电气与物理研究基线为 **v0.4（2026-10-05）**，新增 **frame experiment v0.1（2026-10-07）**。电气基线：在冻结的共同GDS上，实际提取末级`output12/buf_2`、数字输出线、跨宏线与六MOS pixel的联合信号寄生模型；nominal为12MOS、45 signal R、77显式C，另有HRHC／LRHC／HRLC／LRLC四种actual RC提取。模型从真实M3右端接入，整体替换v0.3分块路径。主研究37次transient／12次DC、146项工程guards通过；[电源／控制边界](docs/research/robustness.md)另保留startup假设越界、enable延迟与static LED headroom失效。
 
-项目定位为**实验性研发方法验证与教学**：用独立提出的假设、可复现的实验和可追溯的证据，研究 MicroLED 器件电测与驱动共设计。先把单像素的真实负载、reference、供电和控制边界讲清楚，再由明确的实验问题决定4×4是否值得实现。早期v0.4联合模型仍把PG／body电阻及PG-only电容投影到理想rails，邻居按声明的截断条件处理；它不构成完整芯片PEX、制造接受或光学验证。
+项目定位为**实验性研发方法验证与教学**：用独立提出的假设、可复现的实验和可追溯的证据，研究 MicroLED 器件电测与驱动共设计。单像素的负载、参考、供电与控制作为对照，当前由 8×8 实验检验共享供电、同时开关和空间均匀性。早期v0.4联合模型仍把PG／body电阻及PG-only电容投影到理想rails，邻居按声明的截断条件处理；它不构成完整芯片PEX、制造接受或光学验证。
 
 ## GitHub 备份与跨机开发
 
@@ -193,7 +195,9 @@ GitHub Actions模板保存在[CI instructions](docs/ci/README.md)，尚未启用
 
 ## 下一步
 
-继续单像素：从联合signal PEX推进真实PG／邻居网络、可实现reference及安全上电控制，获取真实LED动态／温度／光学资料并执行[bench验证计划](docs/research/bench-validation-plan.md)。独立frame／mask功能模型、完整性检查、atomic commit与selected pixel回放已由[frame experiment v0.1](docs/research/control-experiment/progress.md)连接到既有RTL／电气后端；receiver仍是Python模型，硬件接收器、实际bus和反馈尚未实现，后续门槛见[平台计划](docs/research/experimental-methods/platform-plan.md)。完成单像素门槛后，再按实验问题定义4×4的独立协议、register map、pixel memory、shared reference与power distribution。[实验方法与研究价值](docs/research/technical-value-market.md)中的面积、功耗和带宽均为未实现预算；不能把305×180µm共同macro跨度当成可线性复制的pixel die面积。当前没有完成串行通信、带pad/ESD完整芯片或provider接受；[Roadmap](docs/roadmap.md)保留退出条件。
+当前 8×8 工作见[阶段报告](docs/research/array8-first/index.html)；下列为早期单像素阶段规划。
+
+从联合signal PEX推进真实PG／邻居网络、可实现reference及安全上电控制，获取真实LED动态／温度／光学资料并执行[bench验证计划](docs/research/bench-validation-plan.md)。独立frame／mask功能模型、完整性检查、atomic commit与selected pixel回放已由[frame experiment v0.1](docs/research/control-experiment/progress.md)连接到既有RTL／电气后端；receiver仍是Python模型，硬件接收器、实际bus和反馈尚未实现，后续门槛见[平台计划](docs/research/experimental-methods/platform-plan.md)。完成单像素门槛后，再按实验问题定义4×4的独立协议、register map、pixel memory、shared reference与power distribution。[实验方法与研究价值](docs/research/technical-value-market.md)中的面积、功耗和带宽均为未实现预算；不能把305×180µm共同macro跨度当成可线性复制的pixel die面积。当前没有完成串行通信、带pad/ESD完整芯片或provider接受；[Roadmap](docs/roadmap.md)保留退出条件。
 
 ASIC与FPGA optical-link项目保持独立仓库，不能以另一项目的仿真替代本项目验证。只采用公开来源、公开PDK和独立设计；[原始brief](docs/project-brief.md)保留长期目标。
 

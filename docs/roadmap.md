@@ -1,5 +1,15 @@
 # 从 1 Pixel 开始的实验性研发方法验证路线
 
+## 2026-12-03 · 8×8 阵列实验
+
+显示以 1024×1024 单色像素作百万像素预算，高速光通信以 32×32 发光器件作千级预算。首个研究块统一使用 8×8，保留逐通道使能和观测。先在相同硬件模型上逐档开启 1、4、16、64 个位置，记录中心、边角与最差通道。下文 2026-10 的 4×4 方案和进入条件作为历史记录保留。
+
+- 显示先验证帧边界、低灰阶电荷、共享参考和供电网络，比较角落与中心像素。百万像素设计仍须确定像素间距、目标光强、平均画面负载与封装散热。
+- MicroLED 与 VCSEL 使用独立发射电路并分别计分。记录发光器件数、实际并发有效通道数、每通道净速率、接收余量与每个有效位的能耗。系统目标保留 MicroLED 单通道净 3.2 Gb/s 和 VCSEL 的十倍探索目标。
+- 第一轮版图集中在阵列金属供电和回流路径。后续将有源单元、参考和数据/时钟线纳入 GDS，联合完成器件 LVS、提取寄生、动态回归与台架验证。[8×8 首轮研究报告](research/array8-first/index.html)
+
+## 历史单像素与 4×4 方案
+
 更新日期：2026-10-07。本项目用于**实验性研发方法验证与教学**，从独立假设出发，用可复现实验研究 MicroLED 器件电测与驱动共设计；每次规模扩展均由明确的实验问题决定。v0.4在既有registered PWM、W20/L4 analog layout、公开静态LED数据和共同GDS上，增加实际输出级junction／cell metal与联合signal PEX、五种RCstyle及有预设门槛的电气研究。带pads/ESD完整芯片、实际PG／substrate／邻居驱动网络、real reference、LED动态／温度、provider接受与silicon／optical仍属后续。
 
 每一步先达到明确 exit criteria，再扩展规模；结果始终区分 simulation、layout/physical verification、foundry acceptance 和 silicon measurement。

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>8×8 显示驱动实验</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="88">8×8 显示驱动实验</h1>
+<h2 id="64">64 个像素如何一起更新</h2>
+<p>每个像素有独立的使能与 9 位占空比输入，64 个像素共享一个 8 位时隙计数器。每 256 个 1 µs 时隙在同一时钟边沿采样所有像素的输入，0 和 256 分别对应全灭和常亮。本轮的 576 根占空比输入线表示片内并行测试接口。上游串行接收器及帧存储尚待实现。</p>
+<p>Icarus Verilog 逐时隙比较新 RTL、64 份已有单像素 RTL 和独立的整数比较结果。覆盖全灭、中心开 1/4/16 个、全亮、两种棋盘、最低码、灰阶渐变、关闭使能和超范围输入钳位。测试在每帧的第 37 个时隙中途改变命令，检查当前帧完整性与下帧更新。12 帧共检查 196,608 个像素时隙。<a href="../../../rtl/array8_display.v">8×8 RTL</a> · <a href="../../../scripts/array8_display/tb.v">自检测试台</a></p>
+<h2 id="64_1">单个参考驱动 64 个模拟输出</h2>
+<p>沿用已验证的 39 MOS 参考测试宏、原提取网表、补偿和各独立供电边界，读取其 BIAS 节点分配给 64 个局部输出。参考宏内一只监视像素保持在原先验证的常亮状态，有独立 LED 供电。另一路 5 V 通过假设的二维互连给阵列供电，所有阵列 LED 电流均在各自阳极串联的零伏检测源记录。报告中的阵列电流只合计这 64 路。参考、监视像素、输入驱动、数字逻辑以及总功率应在整片预算中另列。</p>
+<p>每个局部像素保留五只 GF180 MOS。开关导通时把 BIAS 接到输出 NMOS 栅，开关关闭时由另一只 NMOS 放电。互补使能由本地 CMOS 反相器产生。输出管、开关和反相器均沿用上一代宏内对应器件的模型、尺寸、扩散面积和周长，去掉了旧单元各器件之间原有局部提取互连。每个独立像素的控制端由 10 Ω 源驱动。阵列数字输入已在时钟/帧边界验证，模拟端用据此生成的导通掩码与 10 ns 边沿接续。全分辨率晶体管网表含 39 + 64×5 = 359 只顶层 MOS 实例。单像素保护没有布到 64 个输出。全阵列自主启动、独立保护与故障传播仍需独立设计。<a href="../pwm-reference-startup-20261024/results.md">参考验证</a></p>
+<p>阵列中 LED 和电源网络直接耦合求解。供电网和回流网各有 64 个节点，连接左右、上下相邻像素。假设每段 1 Ω，另做 4 Ω 灵敏度。比较左上单角馈电与四角馈电，每个供电和地接点分别为 0.1 Ω。四角方案因接点增加，同时减少了接触和走线压降。独立的 BIAS 网假设每段 1 Ω、左上角接入 0.1 Ω。局部 NMOS 的源端和体端都跟随各自回流网电位。给定的网格电阻尚未由阵列版图提取。芯片 3.3 V 逻辑轨保持理想，阵列互连电容、电感、失配、热效应和光学输出尚未加入。</p>
+<h2 id="_1">如何读电流图和灰阶图</h2>
+<p>直流图对应满帧常亮。最低灰阶图在稳定使能下连续打两个周期的单时隙脉冲，对第二个完整 256 µs 周期的 LED 阳极支路电流做带符号积分。它包括电容电流。按像素的同几何、同图案直流导通电流乘以 1 µs，得到本地理想最低码电荷。比较实际积分与这个分母，可以区分导通电平偏差与低码动态误差。压降图、电流图和电荷图均限定在 27 °C、典型 MOS、3.3 V/5 V 标称供电，模型器件匹配。原单像素使用合成 LED 模型，阵列沿用同一模型。</p>
+<h2 id="_2">复现</h2>
+<p>新机器先从 <a href="https://github.com/Kevin-Kaiyo/open-microled-driver-asic/releases/tag/reference-v2-20261024">reference-v2-20261024 归档</a> 恢复单像素阶段的原始输入。脚本依存档中的 SHA-256 各自核对原始直流网表与四个 include 文件。<a href="../pwm-reference-startup-20261024/reproduce.md">单像素阶段数据恢复方法</a></p>
+<pre><code class="language-sh">python3.12 scripts/array8_display/run.py
+python3.12 scripts/array8_display/plot.py
+</code></pre>
+<p>脚本使用 NumPy 2（积分）、Matplotlib、Icarus Verilog 和支持 KLU 的 ngspice 47。原始数字输出保存在 <code>build/array8-display</code>，所有正式病例分别保留输入网表、执行日志及无损压缩的 ngspice 输出。<a href="../../../evidence/array8-display/summary.json">数值与运行条件</a> · <a href="../../../evidence/array8-display/raw-index.json">原始输出 SHA-256</a></p>
+<h2 id="_3">最低灰阶的失败原因和修正</h2>
+<p>在每段 1 Ω 的方格、四角供电下，64 路同步最低码的单帧电荷为 91.658–92.031 pC。以各位置 64 颗同时导通时的直流值乘 1 µs 为分母，全部 64 颗的偏差约为 −10.33%，超过沿用的 ±2% 门槛。尽管四角供电能把全亮的中心到边缘电流极差从 2.418 降到 0.421 µA，对最低码同时开通的改善很小。</p>
+<p>当 64 个开关在同一边沿把输出管栅极接向 BIAS 时，原先被箝在地附近的栅极需要同时充电。中心位置的 BIAS 最低达到约 −2.8 mV，随后恢复。以同一拓扑单独在 BIAS 加 47、150、470 pF，最低码相对误差分别约 −12.0%、−10.0%、−5.4%。最小值还会随波形细节变化。较大电容降低了瞬态电压摆幅，但没有恢复足够的整帧电荷。</p>
+<p>修订只改变开通时刻。新 RTL 的可选 ROW_STAGGER 模式让第 0 至第 7 行分别推迟 0、32、…、224 个时隙，每个像素仍在同一帧边界接收新的灰度。用 64 个像素的 RTL 事件产生每颗 LED 的脉冲，对所有图案逐帧核对两种模式下每颗像素的开通时隙数相同。典型工况下，最低灰阶的变化见下表。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>8×8、每段 1 Ω、四角供电</th>
+<th style="text-align: right;">同相开通</th>
+<th style="text-align: right;">按行错相</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64 颗最低灰阶，单颗净电荷</td>
+<td style="text-align: right;">91.658–92.031 pC</td>
+<td style="text-align: right;">101.213–101.291 pC</td>
+</tr>
+<tr>
+<td>相对于该导通图案、同位置直流电流 × 1 µs</td>
+<td style="text-align: right;">−10.334% 至 −10.329%</td>
+<td style="text-align: right;">−1.350% 至 −1.345%</td>
+</tr>
+<tr>
+<td>最低灰阶满足 ±2% 的点数</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>第二帧 LED 总电流峰值</td>
+<td style="text-align: right;">6.551 mA</td>
+<td style="text-align: right;">0.840 mA</td>
+</tr>
+<tr>
+<td>第二帧 LED 总电流均值</td>
+<td style="text-align: right;">22.936 µA</td>
+<td style="text-align: right;">25.307 µA</td>
+</tr>
+</tbody>
+</table></div>
+<p>棋盘上 32 颗最低码像素亦从 0/32 达标变为 32/32。错相后各行依次开通，归一化采用相应的 8 颗同行 DC 电流（棋盘为 4 颗），分母随实际瞬时图案一起改变。将错相全阵列仿真最大步长从 100 ns 降为 50 ns，逐像素电荷最大变化 0.00305 pC。在 50 ns 上进一步收紧求解相对容差，最大变化 0.00698 pC。积分和时隙复查见<a href="../../../evidence/array8-display/validation.json">独立审核</a>。</p>
+<p><img alt="8×8 同相与逐行错相的阵列电流和中心偏置波形" src="display-phase.png" /></p>
+<p>错相改变了帧内照明分布。显示灰度保持、摄像滚动快门、投影采集相位及低频条纹需要在实际观察窗口重新检验。全部电流相对 100 µA 的绝对误差受镜像几何、参考误差和互连压降影响。同步方式的修改单独针对最低码电荷。全亮直流时，单角 1 Ω、四角 1 Ω、单角 4 Ω 三种情形在显示 ±5% 电流门槛内的像素为 64/64、64/64、19/64。</p>
+<p><img alt="供电方式与 64 个位置的满亮电流和最低码电荷" src="display-maps.png" /></p>
+<h2 id="gds">接入 GDS 读回的电源与回流线</h2>
+<p>将供电与回流方格替换成两份 8×8 布线 GDS 实际图形读回的电阻网。其 M2/M3 和 V2 记录导线形状与通孔，典型值采用 0.09 Ω/□、每孔 4.5 Ω，高阻灵敏度采用 0.104 Ω/□、每孔 15 Ω。测试电源在指定形状端点理想注入，BIAS 继续使用假设的 1 Ω 分段网格。网表直接连接 64 个实际图形电源抽头和 64 个回流抽头。有源像素、偏置线、控制线与封装电磁耦合仍待布局提取。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>64 路全亮、典型 MOS</th>
+<th style="text-align: right;">最大供电压降 / 地抬升</th>
+<th style="text-align: right;">64 颗 LED 导通电流</th>
+<th style="text-align: right;">显示 ±5%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单干线，底部供电，典型金属</td>
+<td style="text-align: right;">18.313 / 18.707 mV</td>
+<td style="text-align: right;">97.550–101.776 µA</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>四干线，上下供电，典型金属</td>
+<td style="text-align: right;">1.232 / 1.245 mV</td>
+<td style="text-align: right;">102.337–102.615 µA</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>四干线，上下供电，高阻金属</td>
+<td style="text-align: right;">1.926 / 1.939 mV</td>
+<td style="text-align: right;">102.144–102.473 µA</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>增强电源分配后，典型金属下全亮电流的极差由 4.226 降到 0.278 µA。其绝对电平同时上移，所有像素集中在目标上方约 2.3%–2.6%。消除电流的空间差异与使绝对电流准确是两项独立要求。在四干线、上下供电、典型金属下，同相最低码 91.760–92.005 pC，0/64 满足局部 DC×1 µs 的 ±2% 标准。改为行错相后达到 101.134–101.234 pC、−1.349% 至 −1.345%，64/64 达标。最大步长减半后逐像素最大电荷差 0.00422 pC。<a href="../../../evidence/array8-display/gds-coupled.json">供电几何与逐像素数据</a></p>
+<p>复现时使用支持 Python KLayout（klayout.db）的环境，先生成或恢复同阶段的电源网格 GDS，再运行以下命令。GDS 和电阻导出脚本的哈希随结果固定。</p>
+<pre><code class="language-sh">python3.12 scripts/array8_layout/run.py
+python3.12 scripts/array8_display/gds_rail.py
+python3.12 scripts/array8_display/audit.py
+</code></pre></main></body></html>
