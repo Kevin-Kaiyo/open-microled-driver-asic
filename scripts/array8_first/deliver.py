@@ -17,9 +17,12 @@ from tempfile import TemporaryDirectory
 import time
 
 import archive
+import importlib.util
 
 ROOT, TAG, WORK = archive.ROOT, archive.TAG, archive.OUT
 REPO = 'Kevin-Kaiyo/open-microled-driver-asic'
+TITLE = '8×8 发光阵列驱动实验 · 2026-12-03'
+REPORT = ROOT/'docs/research/array8-first'
 MANIFEST = archive.EV/'raw-manifest.json'
 RECEIPT = archive.EV/'delivery.json'
 SOURCE_FILES = (MANIFEST, archive.EV/'raw-links.json',
@@ -101,10 +104,10 @@ def obtain_release(commit):
     if item is None:
         notes=(f'8×8 显示、MicroLED 通信与 VCSEL 通信驱动的实验数据。科学提交 {commit}。'
                f' 下载 raw-manifest.json 和全部 tar.gz 后，使用对应提交中的 scripts/backup/release_bundle.py verify 校验归档。'
-               f' [复现说明](https://github.com/{REPO}/blob/{commit}/docs/research/array8-first/reproduce.md)')
+               f' [复现说明](https://github.com/{REPO}/blob/{commit}/{REPORT.relative_to(ROOT)}/reproduce.md)')
         preexisting_tag(commit)
         cmd(['gh','release','create',TAG,'--repo',REPO,'--draft','--target',commit,
-             '--title','8×8 发光阵列驱动实验 · 2026-12-03','--notes',notes])
+             '--title',TITLE,'--notes',notes])
         item=find_release()
     if item is None:
         raise TimeoutError('Created draft not yet visible')
@@ -276,6 +279,7 @@ def main(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--science-commit',required=True)
+    parser.add_argument('--stage',choices=('array8-first','array8-active'),default='array8-first')
     parser.add_argument('--pack',action='store_true',help='Run the four local pack/verify operations before delivery')
     parser.add_argument('--jobs',type=int,choices=range(1,9),default=3)
     parser.add_argument('--attempts',type=int,default=6)
@@ -283,4 +287,15 @@ if __name__=='__main__':
     options=parser.parse_args()
     if options.attempts<1 or options.timeout<10:
         parser.error('A positive attempt count and timeout of at least ten seconds are required')
+    if options.stage=='array8-active':
+        spec=importlib.util.spec_from_file_location('active_archive',ROOT/'scripts/array8_active_report/archive.py')
+        archive=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(archive)
+        TAG, WORK, TITLE=archive.TAG, archive.OUT, archive.TITLE
+        REPORT=ROOT/'docs/research'/options.stage
+        MANIFEST=archive.EV/'raw-manifest.json'
+        RECEIPT=archive.EV/'delivery.json'
+        SOURCE_FILES=(MANIFEST, archive.EV/'raw-links.json', REPORT/'index.html', REPORT/'reproduce.html',
+                      REPORT/'technical-report.pdf', ROOT/'layout/array8_active/r3/array8_layout.gds',
+                      REPORT/'display-charge.html', REPORT/'display-layout.html', REPORT/'microled.html', REPORT/'vcsel.html')
     main(options)

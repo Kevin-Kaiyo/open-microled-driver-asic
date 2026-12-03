@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MicroLED 在 25–100 µA 下能有多快，阵列可以容许多少串光</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="microled-25100-a">MicroLED 在 25–100 µA 下能有多快，阵列可以容许多少串光</h1>
+<p>研究对象是金刚石衬底上转印的黄色 InGaN 单像素，台面为 20 µm 正方形。电流转向 B 的两个目标工作点为 25 和 100 µA，按 400 µm² 的台面面积折合 6.25 和 25 A/cm²。本文分别核对小信号扫频、已有电路波形在相邻通道漏光下的误差，以及获得真实耦合矩阵所需的测量。</p>
+<h2 id="1">1．同尺寸、同电流的小信号带宽</h2>
+<p>从作者公开数据包重新打开 <code>yellow20_s21_bandwidths.xlsx</code>。对 <code>Shifted_Curves</code> 的五条归一化频响（每条 2,001 点，30 MHz–3 GHz）逐点检查，在线性频率坐标上插值首次向下穿越 −3 和 −6 dB 的位置，再同作者的 <code>Bandwidths</code> 工作表对照。数据包 SHA-256、工作表身份、五条曲线读数及电流密度计算均有保存。数值来自作者另行以 CC BY 4.0 开放的数据，图为本项目重绘。<a href="https://zenodo.org/records/20034288">原始数据及许可</a> · <a href="https://www.nature.com/articles/s41467-026-74151-4">论文 Fig. 4、5</a> · <a href="../../../evidence/array8-active-optics/limits.json">本轮复算</a></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>直流偏置</th>
+<th style="text-align: right;">电流密度</th>
+<th style="text-align: right;">S21 到 −3 dB</th>
+<th style="text-align: right;">S21 到 −6 dB</th>
+<th style="text-align: right;">1.85 GHz 处相对幅度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25 µA</td>
+<td style="text-align: right;">6.25 A/cm²</td>
+<td style="text-align: right;">2.136 GHz</td>
+<td style="text-align: right;">2.850 GHz</td>
+<td style="text-align: right;">−2.06 dB</td>
+</tr>
+<tr>
+<td>50 µA</td>
+<td style="text-align: right;">12.5 A/cm²</td>
+<td style="text-align: right;">2.349 GHz</td>
+<td style="text-align: right;">2.853 GHz</td>
+<td style="text-align: right;">−1.41 dB</td>
+</tr>
+<tr>
+<td>60 µA</td>
+<td style="text-align: right;">15 A/cm²</td>
+<td style="text-align: right;">2.367 GHz</td>
+<td style="text-align: right;">2.854 GHz</td>
+<td style="text-align: right;">−1.26 dB</td>
+</tr>
+<tr>
+<td>80 µA</td>
+<td style="text-align: right;">20 A/cm²</td>
+<td style="text-align: right;">2.387 GHz</td>
+<td style="text-align: right;">2.854 GHz</td>
+<td style="text-align: right;">−1.07 dB</td>
+</tr>
+<tr>
+<td>100 µA</td>
+<td style="text-align: right;">25 A/cm²</td>
+<td style="text-align: right;">2.383 GHz</td>
+<td style="text-align: right;">2.854 GHz</td>
+<td style="text-align: right;">−1.07 dB</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="作者整链扫频的三条曲线与本项目线路奈奎斯特频点" src="optical-bandwidth.png" /></p>
+<p>净 3.2 Gb/s 在本项目 4096/4736 的帧效率下对应 3.70 GBd NRZ 和 1.85 GHz 奈奎斯特频率。两端工作点在该频率仍有响应。论文约 2.85 GHz 的数值对应表中的 <strong>−6 dB</strong>。扫频时光接收端使用 3 GHz 的 SPD-4。另一个 OOK 实验使用约 1 GHz 的探测器，作者指出该装置限制了测试速率。在 20 µm 样品、25 µA 直流偏置和 650 mV 峰峰值电激励下，1.5 Gb/s 的实测误码率为 3.1 × 10⁻³。换一套接收器后，最高可用净速率仍需重新测量。<a href="https://www.nature.com/articles/s41467-026-74151-4">Lin 等，Fig. 4 与 Fig. 5m</a></p>
+<p>小信号测量经过电气激励、器件、光路和检测器，公开表只给幅度。它没有给出 25→100 µA 的大信号脉冲响应、去嵌后的器件相位或本项目接收器响应。项目原有的 200 ps 光学一阶响应再串 1 GHz 接收极点，在 1.85 GHz 约为 −14.5 dB（以直流归一），和文献曲线的测量平面不同。把作者整链曲线再串一次我们的 1 GHz 滤波器，会重复计算未知接收成分。现阶段能确认两个电流档的小信号数据，净 3.2 Gb/s 大信号链路仍需联合测量。</p>
+<h2 id="2">2．哪些邻道串扰已有实测</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>原始研究与位置</th>
+<th>原作者实际观测</th>
+<th>与当前 8×8 的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lin 等，黄光器件 Fig. 4–5、讨论</td>
+<td>有匹配尺寸和电流的单像素频响，作者把像素间串扰与匹配的探测器阵列列作后续问题</td>
+<td>未找到这一黄色器件、我们拟用的光学封装和接收孔径下的逐元素耦合矩阵。<a href="https://www.nature.com/articles/s41467-026-74151-4">原文</a></td>
+</tr>
+<tr>
+<td>Shuailong Zhang（2015），博士论文 Fig. 3.19</td>
+<td>在 450 nm、99×99 µm² 像素和 NA 0.68 收光透镜下，检测器对准一颗像素，逐次改点相邻像素并比较接收光功率。100 µm 中心间距约 −6 dB，300 µm 及以上低于 −25 dB</td>
+<td>分别约为 25% 和低于 0.316% 的功率比。光路与尺寸不同，这些实测表明间距和收光方式可以使串扰跨越数量级。<a href="https://stax.strath.ac.uk/downloads/fx719m78b?locale=en#page=117">原始实验</a></td>
+</tr>
+<tr>
+<td>成像光纤通信实验，OFC 2022 W1E.1</td>
+<td>蓝光 LED 阵列与 130 nm CMOS 光接收器在实验配置中报告串扰低于 −20 dB</td>
+<td>公开摘要未给我们需要的 64×64 逐对矩阵、每对的电流/频率/对准条件。该汇总数无法确定本项目最坏邻居的耦合。<a href="https://opg.optica.org/abstract.cfm?uri=OFC-2022-W1E.1">原始会议论文</a></td>
+</tr>
+<tr>
+<td>MOSAIC，Fig. 14 与 Fig. 17</td>
+<td>转角测光实测微透镜使发射光束从约 ±90° 收窄至 ±12°。460 通道的光斑分离结果来自光线追迹</td>
+<td>能支持设计微透镜并实测角分布。角宽和模拟光斑仍需结合接收孔径、装配偏差才能换算邻居功率。<a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2025/08/benyahya25mosaic.pdf">作者论文</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>显示领域的另一项研究使用 20 µm 蓝光像素、28 µm 节距。在 12.5 A/cm²、等效约 50 µA 的单像素驱动下，显微照片已能看到邻位发亮。文中薄衬底横向 0.19、对角 0.09 来自其近场分区计算。可见的邻光说明衬底导光需要处理。把这两个系数直接代入通信接收器还缺少投影光路和探测器面积积分。<a href="https://www.mdpi.com/2072-666X/16/2/207">64×64 单片阵列实验，Fig. 3、7–10</a></p>
+<h2 id="3">3．用原生晶体管波形反算允许的串光</h2>
+<p>保留每路净 1.6 Gb/s、原 20 µm 电气负载、200 ps 发光模型、1 GHz 接收模型、62.5 µAeq 判决门槛、7.5 µAeq 幅度余量和 ±0.37 UI 采样窗口。对受扰通道 i，令每个正邻居向本路叠加其本身接收波形的 k 倍，保留交流和直流。第二个场景加入每个对角邻居 k/4 的光。采用光功率比表示串扰时，分贝值取 10 log₁₀(k)。</p>
+<p>在无串扰已通过的工况中，增加光功率最先伤到发送 0 的码元。对每个 0，在采样点求满足幅度要求的最大 k，再对整个 ±0.37 UI 内每段原始插值波形求保证不穿过门槛的最大 k。每个区间内直接信号和邻光都是线性的，两者构成的约束比在区间两端取极值。最后取所有码元、所有通道中的最小值。另用原接收判决程序在每个结果的 0.999 倍与 1.001 倍独立回放，确认一侧通过、另一侧失败。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>冻结的波形与评分窗口</th>
+<th style="text-align: right;">仅四个正邻居，每邻居上限</th>
+<th style="text-align: right;">再加入四个对角邻居，各为正邻居的 ¼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>典型、64 路独立数据、88 个码元/路，所有通道均达门槛</td>
+<td style="text-align: right;">0.628%（−22.02 dB）</td>
+<td style="text-align: right;">0.524%（−22.81 dB）</td>
+</tr>
+<tr>
+<td>慢热低压、64 路同相、恢复后完整帧 4096 个载荷位，内圈位置</td>
+<td style="text-align: right;">0.148%（−28.29 dB）</td>
+<td style="text-align: right;">0.119%（−29.26 dB）</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="64个位置的耦合上限与慢热工况首先失去时间余量的波形" src="optical-crosstalk.png" /></p>
+<p>典型四邻模型最先失去余量的是零基第 1 行第 4 列的第 104 码元。慢热同步工况最先失去余量的是恢复帧第 2129 码元，首先穿越的是采样点<strong>右侧</strong> 0.37 UI 边界。整帧在该位中心仍可读对。两个上限分别对应各自码型和工况，不能由差值单独提取温度效应。真实的串扰会因通道对、频率、入射角、阈值更新和收发装配而变。净 3.2 Gb/s 时，原冻结接收模型在零串扰下已失败，因而在相同判据下没有可分配的正串扰余量。<a href="../array8-first/microled.md">上次零串扰对照</a> · <a href="../../../evidence/array8-active-optics/limits.json">逐通道和限制位</a></p>
+<h2 id="4">4．怎样把假设替换成自己的台架数据</h2>
+<ol>
+<li>在同一像素测 25、50、62.5、80、100 µA 五档，并记录结温代理、直流 I–V/P–I、调制电流摆幅和标准光电探测器响应。用矢量网络分析仪同时取得 S11 与复数 S21，记录偏置器、探针、放大器、检测器及其校准参考面。先测小信号，再用 25↔100 µA 实际电流摆幅重放训练帧和独立载荷。</li>
+<li>光学封装固定后先拍暗场，并在同电气激励、光路遮挡时采集电串扰基线。逐次只调制第 j 路，在所有 i 通道同步取得光电流变化。在同一受光通道用自身发射开启时的响应归一，得到 64×64 传递矩阵。直流校正暗电流，交流在同相位基准上扣除遮光的复数响应。记录功率计积分孔径、探测器面积、光纤、透镜、偏移、温度、噪声底与重复测量区间。</li>
+<li>保留矩阵方向和对角项，对每个受扰通道比较四邻、对角和远邻的<strong>合计</strong>。对于接近噪声底的项采用可检出的上界。一起重放独立和同相帧，并测试重新装配与热稳态。用实测矩阵和复数响应重新得到每路幅度、时间、错位数及系统 pJ/bit，才有依据决定提速、改光路还是移动接收门槛。</li>
+</ol>
+<p>本阶段只发布独立计算和可复算数据。引用论文的显微照片与原图版权归原作者。</p></main></body></html>

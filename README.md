@@ -1,5 +1,7 @@
 # Open MicroLED Driver ASIC
 
+**8×8 有源显示版图与通信通道验证（2026-12-04）** · [图文报告](docs/research/array8-active/index.html) · [PDF](docs/research/array8-active/technical-report.pdf) · [GitHub 阅读版](docs/research/array8-active/README.md)。沿实际 GDS 检查共享参考与回流，核算最低灰阶、指定偏置的 MicroLED 频响与邻道串光，以及 VCSEL 的逐路门槛和空闲关断。
+
 **8×8 阵列首轮实验（2026-12-03）** · [图文研究报告](docs/research/array8-first/index.html) · [GitHub 阅读版](docs/research/array8-first/README.md) · [研发路线](docs/roadmap.md)。显示面向百万单色像素，高速 MicroLED 与 VCSEL 面向千级发射阵列。首轮考察 64 单元供电、PWM 低灰阶、并发数据和接收余量。
 
 **高速 MicroLED A/B 电路修订（2026-11-18）** · [研究报告](docs/research/driver-ab-20261118/index.html) · [PDF](docs/research/driver-ab-20261118/technical-stage-report.pdf) · [复现与数据](docs/research/driver-ab-20261118/reproduce.html)。B 将快冷重接保护与长沟道单位电流镜合入同一电路，检查 100 µA 精度、慢热恢复和数据下降沿。A 在封装与输出级之间加入电流取样与停车校准，并回归保护与接收。

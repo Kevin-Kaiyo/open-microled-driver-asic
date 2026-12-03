@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>恢复与复核这轮 8×8 验证</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="88">恢复与复核这轮 8×8 验证</h1>
+<p>在仓库根目录运行。源代码、版图 GDS、独立原理网表、紧凑结果、图表和报告在 Git 中。原始提取文件、DRC/LVS 日志、求解网表与波形另行分卷存放。<a href="https://github.com/Kevin-Kaiyo/open-microled-driver-asic/releases/tag/array8-active-20261204">本阶段 GitHub Release</a></p>
+<h2 id="_1">取回证据</h2>
+<pre><code class="language-sh">git clone --branch array8-active-20261204 https://github.com/Kevin-Kaiyo/open-microled-driver-asic.git
+cd open-microled-driver-asic
+mkdir -p ../array8-active-data
+gh release download array8-active-20261204 --repo Kevin-Kaiyo/open-microled-driver-asic \
+  --dir ../array8-active-data --pattern '*.tar.gz' --pattern raw-manifest.json --skip-existing
+cmp ../array8-active-data/raw-manifest.json evidence/array8-active/raw-manifest.json
+python3.12 scripts/backup/release_bundle.py verify \
+  --manifest evidence/array8-active/raw-manifest.json --asset-dir ../array8-active-data
+python3.12 scripts/backup/release_bundle.py restore --root . \
+  --manifest evidence/array8-active/raw-manifest.json --asset-dir ../array8-active-data
+</code></pre>
+<p>可加 <code>--group layout</code>、<code>--group display</code>、<code>--group optics</code> 或 <code>--group vcsel</code> 仅提取相应部分。检查归档后可直接阅读冻结波形。建议在另一份空工作区重跑，以保留首次实验及失败对照。日志存在运行时路径，重跑前先用生成器写入新机器的网表。</p>
+<h2 id="_2">恢复上游实验和工具</h2>
+<ul>
+<li>恢复上一阶段 <code>array8-first-20261203</code>，保留 <code>build/array8-display/rtl-slots.csv</code>、<code>build/array8-microled</code> 中 64 路典型不同数据与慢热同相故障帧，以及 VCSEL 的原生完整帧和台架文件。上一阶段复现页列明所需的 <code>reference-v2-20261024</code>、<code>driver-ab-20261118</code>、<code>driver-pvt-20261117</code> 各自输入。在本阶段 checkout 恢复上一阶段的组卷后，执行 <code>python3.12 scripts/array8_first/archive.py restore-links</code> 以重建指向父模型的相对链接。旧卷含 2026-11-18 大卷的分段恢复。<a href="../array8-first/reproduce.md">前一阶段完整路径和命令</a></li>
+<li>按项目锁文件准备 GF180MCU-D 完整 PDK、Magic 和 Netgen。本地 KLayout Python 环境处理 GDS，独立规则检查沿用工程锁定的 LibreLane/Linux 容器与对应主规则文件。若 Lima 与宿主机的挂载路径不同，在本机的 <code>build/physical-flow/storage-mount.json</code> 将 <code>host_root</code> 和 <code>guest_root</code> 分别设为仓库在两端的真实绝对路径；同路径可省略此映射。复用的 39 管参考宏 GDS 已在 <code>evidence/layout-v3/r5/</code>。仿真使用支持 KLU 的 ngspice 47，科学脚本使用 Python 3.12、NumPy、Matplotlib 及所列工具。完整 PDK 和容器按上游安装方式另行获取。<a href="../../layout/README.md">环境与锁地址</a> · <a href="../../../layout/pdk-lock.json">物理 PDK 锁</a></li>
+<li>从作者开放数据集下载 <code>source_data.zip</code> 保存为 <code>build/led-fit/lin2026-source-data.zip</code>。光学脚本先验 SHA-256，再打开指定工作表。本文图表只使用单独开放的数值，不随本阶段归档再分发论文图片。<a href="https://zenodo.org/records/20034288">Zenodo 版本 1.0</a> · <a href="../../../analog/models/measured-led/source-lock.json">文件校验值</a></li>
+</ul>
+<h2 id="_3">按工序重跑</h2>
+<p>有源版图先生成 GDS 与独立原理网表，再从 GDS 回读执行 Magic DRC/提取、Netgen LVS、KLayout 主规则、RC 汇总和连通性检查。显示仿真沿用相同晶体管模型、真实端子、10 ns 边沿与第二帧积分，分别运行理想新布线、电容与完整 RC 三项。按版图脚本说明依次运行三份 GDS，阵列模型需同时引用 <code>typical</code> 与 <code>res_typical</code>。核对本机的温度、步长、单位、引脚顺序以及对照失败是否被识别。原始证据按哈希核验，重跑时另比对电气结果。<a href="display-layout.html">版图与物理检查</a> · <a href="../../../scripts/array8_active_layout/README.md">GDS 生成与双 DRC 命令</a> · <a href="display-charge.html">逐像素电荷</a> · <a href="../../../scripts/array8_active_display/README.md">电荷与地址复核命令</a> · <a href="display-trim.html">脉宽细分对照</a></p>
+<p>光学部分从实际 B 发端电流波形重新计算本路与邻路接收信号，然后复核 64 路旧离散扫描与本轮逐码元限制。运行 <code>analyze.py</code> 和 <code>figures.py</code> 会读取较大的冻结原始波形，执行前需要恢复上一阶段输入。</p>
+<pre><code class="language-sh">py=build/layout/venv/bin/python
+&quot;$py&quot; scripts/array8_active_optics/analyze.py
+&quot;$py&quot; scripts/array8_active_optics/verify.py
+&quot;$py&quot; scripts/array8_active_optics/figures.py
+</code></pre>
+<p>VCSEL 专项说明给出局部参考、GDS 馈电、电阻串 DAC、受控休眠、唤醒后发帧及码型重放的脚本和证据。判断恢复时要复核同一阈值和采样相位的载荷成绩，同时看唤醒边沿对保持传输的邻道造成的电流扰动。<a href="vcsel.html">VCSEL 电路与验证</a></p>
+<p>打印版来自与网页版相同的中文 Markdown。HTML 再生成使用 <code>python3.12 scripts/array8_first/report.py --stage array8-active</code>，PDF 使用 <code>python3.12 scripts/array8_first/pdf.py --stage array8-active --browser /path/to/chrome</code>。后者需要 Playwright、PyMuPDF 和 Pillow，检查宽屏和手机视口并输出逐页渲染图。交付后的校验回执可在仓库 main 的 <code>evidence/array8-active/</code> 查看。</p></main></body></html>

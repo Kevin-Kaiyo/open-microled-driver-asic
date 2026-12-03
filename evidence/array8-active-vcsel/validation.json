@@ -1,0 +1,81 @@
+{
+  "verified_source_files": {
+    "design.ngspice": "8d9721a5bf8f079d3fddbd03339af9a0c84d4feb06db8e06465fbd02c7500508",
+    "sm141064.ngspice": "73fc67d38747d95ce03f3c2ba5f0a25c98f56a293363a9df4c971a3a28a3dcda",
+    "vcsel.spice": "7ed34d124b85230c15b4914407dbac0761103879ced25b1bb3794fb0e2d90beb",
+    "driver.spice": "799fe48da876842a367093906241d2fe48f1989c2df6b0c38f43993b2458144f"
+  },
+  "verified_8x8_dc": 28,
+  "verified_DAC_op": 96,
+  "verified_single_wake": 14,
+  "native_frames": [
+    "frame-SS6.4-clamp-run",
+    "frame-SS6.4-clamp-wake-guard0-gear",
+    "frame-SS6.4-clamp-wake-guard4500-sync",
+    "frame-SS6.4-clamp-wake-sync",
+    "frame-SS6.4-clamp-wake",
+    "frame-SS6.4-holdout-clamp-wake-guard4500-sync",
+    "frame-SS6.4-holdout-clamp-wake",
+    "frame-SS8.8-clamp-wake",
+    "frame-TT8.8-clamp-wake"
+  ],
+  "tile_transient": [
+    "tile-wake-skew0-step2-gear-finite",
+    "tile-wake-skew80-step1-gear-finite-tap1",
+    "tile-wake-skew80-step2-gear-finite-cc1.5p",
+    "tile-wake-skew80-step2-gear-finite-tap-1",
+    "tile-wake-skew80-step2-gear-finite-tap1",
+    "tile-wake-skew80-step2-gear-finite-tap2",
+    "tile-wake-skew80-step2-gear-finite"
+  ],
+  "frozen_codes_verified_on_holdout": true,
+  "original_and_actual_64x4_receiver_cases_checked": true,
+  "failed_solver_cases": [
+    {
+      "case": "frame-SS6.4-clamp-wake-guard0",
+      "log_sha256": "988ac1533b9bd9979f5529c691d41c7c42d57f600761c09829ef43ec184bbd92",
+      "solver_message": "doAnalyses: TRAN:  Timestep too small; time = 9.77768e-08, timestep = 4.22297e-24: trouble with node \"l.xl.llaser#branch\"",
+      "used_for_science": false
+    },
+    {
+      "case": "tile-wake-skew0-step2",
+      "log_sha256": "83d9a70b315a91d46d9203c2672db523ce285c7136f86ad8d261306a8a86e00c",
+      "solver_message": "doAnalyses: TRAN:  Timestep too small; time = 1.801e-06, timestep = 2.5e-21: trouble with node \"v.xl63.xdrv.vitail#branch\"",
+      "used_for_science": false
+    },
+    {
+      "case": "tile-wake-skew0-step2-gear",
+      "log_sha256": "090120c13de2ba781a630c1079c02c71b9cc03f22dbb0e8402dc81277d32eeb6",
+      "solver_message": "doAnalyses: TRAN:  Timestep too small; time = 1.801e-06, timestep = 2.5e-21: trouble with node \"v.xl63.xdrv.vitail#branch\"",
+      "used_for_science": false
+    },
+    {
+      "case": "tile-wake-skew80-step2",
+      "log_sha256": "ce68bbfc54574bd08680e7272154e1304908e5a91eded8344b6312423a547f82",
+      "solver_message": "doAnalyses: TRAN:  Timestep too small; time = 2.01e-07, timestep = 2.5e-21: trouble with node \"v.xl60.xdrv.vitail#branch\"",
+      "used_for_science": false
+    },
+    {
+      "case": "tile-wake-skew80-step2-gear",
+      "log_sha256": "e22417764790d2e088023441aa31ccd90f41c6f4267a2b2c2b6dd7777a47b393",
+      "solver_message": "doAnalyses: TRAN:  Timestep too small; time = 2e-07, timestep = 2.5e-21: trouble with node \"v.xl53.xdrv.vitail#branch\"",
+      "used_for_science": false
+    }
+  ],
+  "script_sha256": {
+    "circuit.py": "c13ed7eb985ccebe85007d1c1dab83f66bfa1164a32d104111719c88b2292ade",
+    "figures.py": "032bad5f01c6da440a86c3df6da3f2aac692a06e84b3e491415f496735c63eda",
+    "frame.py": "117e5b7573ed73cdd77a59ec01e9c4d3ea93f7d38accdcc112ea4cd97dacd684",
+    "guard_energy.py": "b6c4ee45fa2346021ab17e7437727fcc9fc0e7bcbb64bbf21ae35121e2b537c1",
+    "joint_rx.py": "167374392407ec4a96e702e4945c64d655c8be10bb4a780ddda2eabd24f12f73",
+    "phase_dac.py": "8a40f360d2105b4bf5bd0d0befa40c8a8e5aefcc97150d569dc3655d05449217",
+    "readiness.py": "90d81dec9c84e2e27d610adfbe597207a6c38d88b0a7d775d32a8044e337cfa5",
+    "recovered.py": "57a07be05cdc07dbcf16348243f827ee3c3eb9da7ffe23d3720b54da9979b495",
+    "report.py": "ad9acf76125d19830b1784cbe8c6c6e373cd64211ee4b56bfcedda17e61d6f6c",
+    "sleep.py": "fa0e95bf1d506d45dbdef550b4c4e45b569bdbc81ab12067e605f7f3e1de5581",
+    "step_control.c": "5c730601c685c4f7c4124f0fc9fd6783db729f66ccaac8a0b506d2997c2cf38d",
+    "threshold.py": "b1a136a2a1425e9aa0e1413b057b2d65c95b6453192393f40292ce61af72ab02",
+    "tile_wake.py": "eb16891d7d84bc095cee45b405d797f92e56d17a83a1701f528c01935643c280",
+    "verify.py": "7388f90fd5c51333e8524606a5ec5d36de1d84833d835bc1520f3f7eb1527d97"
+  }
+}

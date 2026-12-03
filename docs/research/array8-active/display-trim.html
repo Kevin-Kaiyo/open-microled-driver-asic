@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>最低灰阶脉宽的灵敏度与数字实现代价</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="_1">最低灰阶脉宽的灵敏度与数字实现代价</h1>
+<p><strong>本阶段保留原 1 MHz 控制器和 1 µs 最低码脉冲。</strong> 逐行错相后，R3 在 50 ns 最大仿真步长下的 64 颗 LED 均满足两个电荷目标。加宽 20 ns 在两行的预筛中反倒使 7 颗高于绝对电荷上限。</p>
+<p>1 µs 脉冲驱动 100 µA 电流，理想情况下送入 LED 的电荷为 100 pC。如果每颗 LED 的稳定电流仍在 100 µA 附近，但启动过程损失了一小段面积，延迟关断沿可以增加电荷。每延长 20 ns，按 100 µA 估算增量约为 2 pC。若稳定电流自身已经过高，加宽脉冲会进一步增加误差。因此先比较未加宽的 64 颗数据，再决定是否需要补偿。</p>
+<h2 id="_2">在同一提取网表上改变关断沿</h2>
+<p>实验使用 R3 的完整 RC 网表、原参考宏、64 个合成 MicroLED、逐像素 10 Ω 输入串联电阻和 10 ns 上升／下降时间，工艺为 GF180 典型角、27 °C。预筛中只启用第 0 行和第 7 行，每次一行八颗，同时考察阵列供电端附近和末端。两行交错，每 8 µs 有一行发出脉冲，同一行的启亮时间相隔 16 µs。分别将原 1 µs 脉冲加宽 0、20、40、60 ns。每颗积分窗口为上升前 0.1 µs 至上升后 6 µs，覆盖该次点亮和关断尾部。</p>
+<p>脉冲宽度按输入上升沿和下降沿的 50% 点定义。模拟输入仍从 0 V 切换到 3.3 V，脉冲宽度的变化只出现在下降沿。两行预筛用来测量电荷随宽度的变化；主报告的 64 路判定使用真正的 32 µs 逐行错相、258–514 µs 的第二帧积分和逐路直流基准。<a href="display-charge.html">逐像素验收方法</a> · <a href="../../../evidence/array8-active-layout/r3/pex.json">完整 R3 提取网表的记录</a></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>最低码加宽</th>
+<th style="text-align: right;">第 0 行电荷（pC）</th>
+<th style="text-align: right;">第 7 行电荷（pC）</th>
+<th style="text-align: right;">对固定 100 pC ±2%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 ns</td>
+<td style="text-align: right;">99.855–100.108</td>
+<td style="text-align: right;">99.817–99.945</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>20 ns</td>
+<td style="text-align: right;">101.928–102.188</td>
+<td style="text-align: right;">101.889–102.022</td>
+<td style="text-align: right;">9/16</td>
+</tr>
+<tr>
+<td>40 ns</td>
+<td style="text-align: right;">103.961–104.227</td>
+<td style="text-align: right;">103.921–104.057</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+<tr>
+<td>60 ns</td>
+<td style="text-align: right;">105.993–106.264</td>
+<td style="text-align: right;">105.953–106.092</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>保持原脉宽时，两行共 16 颗均接近 100 pC。延迟关断沿使每路电荷每档增加约 2.0–2.1 pC，与按平台电流估算的变化一致。加宽 20 ns 即有部分支路高于 102 pC。40 和 60 ns 时两行全部超出上限。这个结果也说明，用补偿修复“相对自身直流值的脉冲电荷偏低”时，需要同时复查“相对绝对亮度目标是否过高”。按单行点亮的同位置直流值归一，原脉宽的误差为 −1.79% 至 −1.78%，加宽 20 ns 后为 +0.25% 至 +0.26%。窗口最后 1 µs 的各支路残流绝对值均低于 0.58 nA。按原生时间单位重新积分全部 64 笔，逐笔与预筛读数一致。<a href="../../../evidence/array8-active-display/trim-screen.json">筛选波形哈希与逐颗电荷</a> · <a href="../../../evidence/array8-active-display/trim-screen-check.json">两种目标及尾部电流复核</a></p>
+<h2 id="64">用原时序判定 64 颗是否需要补偿</h2>
+<p>在原脉冲和 32 µs 行间隔下，对完整 R3 的第二帧逐颗核对。最大步长 100 ns 时，电荷为 99.8523–100.1466 pC。缩至 50 ns，得到 <strong>99.8527–100.1465 pC</strong>。逐位置比较，两次电荷差最大为 0.00069 pC。以各路单行导通的直流值乘以 1 µs 为分母，细步长下的误差为 <strong>−1.7561% 至 −1.7415%</strong>。两次计算里，64 颗均同时通过固定 100 pC 和各自局部基准的 ±2% 窗口。本轮因此保留原时序。50 MHz 补偿控制器用于研究对照，仅在首末两行做了加宽脉冲的模拟。<a href="../../../evidence/array8-active-display/trim-baseline-decision.json">两种步长、两种判据和波形哈希</a></p>
+<p>最紧的一项是相对直流的电荷下限，余量约 <strong>0.244 个百分点</strong>。工艺、电压、温度、器件失配和测得的 LED 驱动特性仍可能使这项余量缩小。后续可用同一脚本在新的工作点重新比较，并分别记录两种目标。</p>
+<h2 id="20-ns">原控制器与 20 ns 细分时钟</h2>
+<p>原控制器以 1 MHz 更新时隙，每 256 µs 开始一帧，对应约 3.906 kHz 的帧率。可选控制器将外部时钟提高到 50 MHz，每 50 个细时钟推进一个原时隙。这使最低非零码能多开 1、2 或 3 个时钟。其余灰阶、行相位、帧长和帧边界更新保持一致。20 ns 相当于最低码脉冲的 2%，也相当于整个帧占空比增加 0.0078125 个百分点。</p>
+<p>Icarus 在三帧内对四种设置、64 个像素的每一个 20 ns 时刻分别比较，总计 <strong>9,830,400 次</strong>。包括关闭、最低码、中间码、255、全开和超范围钳制，以及帧内改变输入和复位。在默认参数下另与原 RTL 比较，16 帧覆盖所有 512 个 9 位编码、两种行相位、关断使能以及帧内数据修改，共 <strong>524,544 次</strong>，两组均通过。<a href="../../../scripts/array8_active_display/array8_display_trim.v">可选 RTL</a> · <a href="../../../evidence/array8-active-display/trim-rtl.json">逐时钟结果</a></p>
+<p>在同一 GF180 的 7 轨标准单元库、TT 25 °C / 3.30 V 下，用相同设置综合两种控制器。面积为映射后各标准单元的面积总和。50 MHz 需要额外六个触发器构成时隙内的计数器。选用加宽时，译码器和寄存器使能逻辑还会增多。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>逐行错相控制器</th>
+<th style="text-align: right;">单元数</th>
+<th style="text-align: right;">触发器</th>
+<th style="text-align: right;">单元总面积（mm²）</th>
+<th style="text-align: right;">相对原 RTL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原 RTL，1 MHz</td>
+<td style="text-align: right;">4,429</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">0.10430</td>
+<td style="text-align: right;">基准</td>
+</tr>
+<tr>
+<td>50 MHz，额外 0 ns</td>
+<td style="text-align: right;">4,609</td>
+<td style="text-align: right;">654</td>
+<td style="text-align: right;">0.10764</td>
+<td style="text-align: right;">+3.2%</td>
+</tr>
+<tr>
+<td>50 MHz，额外 20 ns</td>
+<td style="text-align: right;">4,995</td>
+<td style="text-align: right;">654</td>
+<td style="text-align: right;">0.11451</td>
+<td style="text-align: right;">+9.8%</td>
+</tr>
+<tr>
+<td>50 MHz，额外 40 ns</td>
+<td style="text-align: right;">5,042</td>
+<td style="text-align: right;">654</td>
+<td style="text-align: right;">0.11517</td>
+<td style="text-align: right;">+10.4%</td>
+</tr>
+<tr>
+<td>50 MHz，额外 60 ns</td>
+<td style="text-align: right;">5,027</td>
+<td style="text-align: right;">654</td>
+<td style="text-align: right;">0.11525</td>
+<td style="text-align: right;">+10.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>此处的标准单元尚未放入 0.522 mm² 的模拟宏，也未做本版数字电路的时钟树、时序收敛或功耗仿真。50 倍的时钟频率会增加时钟树的开关次数。整体功耗的增量需要布局后电容和实际翻转率。选取脉宽补偿时，还要检查最低码和次低码的电荷间隔及不同温度下的偏差。<a href="../../../evidence/array8-active-display/trim-synth.json">统一映射的库哈希与逐版面积</a></p>
+<h2 id="_3">复算</h2>
+<p>从仓库根目录运行。模拟依赖已恢复的 R3 提取网表和显示台架，数字对照使用 Icarus、Yosys 和本项目锁定的 GF180 工艺库。</p>
+<pre><code class="language-sh">py=build/layout/venv/bin/python
+$py scripts/array8_active_display/trim.py --rtl
+$py scripts/array8_active_display/trim.py --synth
+$py scripts/array8_active_display/trim.py
+$py scripts/array8_active_display/trim.py --score-screen
+$py scripts/array8_active_display/trim.py --baseline
+</code></pre></main></body></html>

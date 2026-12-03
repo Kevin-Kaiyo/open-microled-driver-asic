@@ -3,11 +3,11 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import importlib.util
 import html
+import argparse
 
 import markdown
 
 ROOT = Path(__file__).resolve().parents[2]
-DOC = ROOT / 'docs/research/array8-first'
 spec=importlib.util.spec_from_file_location('report_styles',ROOT/'scripts/driver_pvt_20261117/render_html.py')
 base=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
@@ -23,7 +23,10 @@ p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
 
 
 def main():
-    sources=[p for p in sorted(DOC.glob('*.md'))]
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--stage', choices=('array8-first','array8-active'), default='array8-first')
+    doc=ROOT/'docs/research'/parser.parse_args().stage
+    sources=sorted(doc.glob('*.md'))
     translated={p.name:('index.html' if p.name=='README.md' else p.with_suffix('.html').name) for p in sources}
     for src in sources:
         name=translated[src.name]
@@ -35,14 +38,14 @@ def main():
         body=body.replace('<table>', '<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>').replace('</table>', '</table></div>')
         nav='<a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a>'
         title=html.escape(text.splitlines()[0].removeprefix('# '))
-        (DOC/name).write_text(f'<!doctype html>\n<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title><style>{STYLE}</style></head><body><main><nav>{nav}</nav>{body}</main></body></html>\n')
+        (doc/name).write_text(f'<!doctype html>\n<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title><style>{STYLE}</style></head><body><main><nav>{nav}</nav>{body}</main></body></html>\n')
     for page in translated.values():
         parser=base.LocalLinks()
-        parser.feed((DOC/page).read_text())
+        parser.feed((doc/page).read_text())
         for target in parser.links:
             url=urlsplit(target)
             if not url.scheme and url.path and url.path!='technical-report.pdf':
-                assert (DOC/unquote(url.path)).resolve().is_file(),(page,target)
+                assert (doc/unquote(url.path)).resolve().is_file(),(page,target)
 
 
 if __name__=='__main__':

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>8×8 显示驱动的有源版图回归</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="88">8×8 显示驱动的有源版图回归</h1>
+<p>修订版采用一个共享参考、64 路独立的五管输出，纳入供电、回流、偏置和像素内部布线电阻及电容。典型工艺、27 °C 下，逐行错相的最低码有 <strong>64/64</strong> 颗达到本地直流电荷的 ±2%。按统一的 100 pC 绝对目标计算，有 <strong>64/64</strong> 颗落在 98–102 pC。两项指标分别回答脉冲建立是否充分、最终电荷是否接近设计目标。<a href="../../../evidence/array8-active-display/qualified-pixels.json">逐像素数表</a></p>
+<h2 id="_1">一颗像素如何使用共享参考</h2>
+<p>PWM 为高时，MN_PASS 把 BIAS 接到输出管 MN_OUT 的栅极，MN_CLAMP 关闭。电流从 5 V 的 VARRAY 经阳极金属、外部 MicroLED 和 MN_OUT 回到本地 VSS。PWM 为低时，反相器把 PWM_B 拉高，MN_CLAMP 将输出管栅极放电，使像素熄灭。64 个选择开关同时接向 BIAS 会引起比逐行开通更大的瞬态负载。</p>
+<p><img alt="一个像素的五只晶体管及其电源和参考接法" src="display-circuit.png" /></p>
+<p>电气边界包括原 39 管参考和监视支路、320 只局部 MOS、64 颗片外合成电气 LED。每个 PWM 引脚经 10 Ω 受控源驱动。台架保留独立 0.5 V 设定源、5 kΩ 检测电阻、100 Ω 与 15 nF 的参考轨滤波、150 pF 串阻补偿、30 pF 感测端补偿，以及原监视器的外部设定和长期使能。监视用 LED 持续点亮，由另一条 5 V 供电。阵列 AGND 接一个理想板地端口，参考宏 VSS 另外通过 1 Ω、5 nH 接回同一板地。两条回路经片内金属连通。外部 PWM、补偿件、独立基准、板端电源和 LED 均在仿真台架。芯片级启动、64 路保护与封装触点仍需后续验证。</p>
+<h2 id="_2">全亮时，像素间的电流为什么不同</h2>
+<p>同一输出在离馈电点较远的位置会遇到更高回流阻抗。输出 NMOS 源端随本地 VSS 上升，实际栅源电压减小。初版全亮范围为 94.903–98.963 µA，63/64 满足 100 µA ±5%。加强回流后，同条件范围变为 99.673–101.747 µA，64/64 合格。色图在每一行使用共同色标。<a href="display-layout.html">供电与回流版图</a></p>
+<p><img alt="初版与修订版的8×8全亮电流及最低码电荷热图" src="display-current-map.png" /></p>
+<h2 id="_3">最低码保住了多少余量</h2>
+<p>沿用上一轮的 256 个 1 µs 时隙和实测 RTL 转换时刻。台架用 10 ns 上升、下降沿与 990 ns 高电平平台重现 1 µs 的 50% 交点宽度。每行推迟 32 个时隙，同一帧内每颗像素仍导通一个时隙。对 258–514 µs 的第二个完整帧积分 LED 阳极支路的带符号电流，包含结电容分量。归一化分母对同相取所有像素高码时本位置的直流电流乘 1 µs，对错相取仅该行八颗高码时的本位置直流电流乘 1 µs。以下错相数据使用 50 ns 最大步长。ngspice 在开关边沿自适应缩短实际步长。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>电路边界</th>
+<th>时序</th>
+<th style="text-align: right;">单像素电荷范围，pC</th>
+<th style="text-align: right;">相对本地电荷的误差</th>
+<th style="text-align: right;">本地 ±2%</th>
+<th style="text-align: right;">统一 100 pC ±2%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>理想新布线对照</td>
+<td>同相</td>
+<td style="text-align: right;">91.983–91.983</td>
+<td style="text-align: right;">-10.344% 至 -10.344%</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0/64</td>
+</tr>
+<tr>
+<td>初版仅提取电容和金属标记电阻</td>
+<td>同相</td>
+<td style="text-align: right;">87.478–87.482</td>
+<td style="text-align: right;">-12.371% 至 -12.367%</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0/64</td>
+</tr>
+<tr>
+<td>初版完整 R/C</td>
+<td>同相</td>
+<td style="text-align: right;">82.035–85.460</td>
+<td style="text-align: right;">-13.644% 至 -13.560%</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0/64</td>
+</tr>
+<tr>
+<td>修订版完整 R/C</td>
+<td>同相</td>
+<td style="text-align: right;">86.765–88.540</td>
+<td style="text-align: right;">-12.981% 至 -12.950%</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0/64</td>
+</tr>
+<tr>
+<td>理想新布线对照</td>
+<td>逐行错相</td>
+<td style="text-align: right;">101.214–101.216</td>
+<td style="text-align: right;">-1.346% 至 -1.345%</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>初版仅提取电容和金属标记电阻</td>
+<td>逐行错相</td>
+<td style="text-align: right;">98.170–98.175</td>
+<td style="text-align: right;">-1.661% 至 -1.656%</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>初版完整 R/C</td>
+<td>逐行错相</td>
+<td style="text-align: right;">99.105–99.611</td>
+<td style="text-align: right;">-1.886% 至 -1.873%</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>修订版完整 R/C</td>
+<td>逐行错相</td>
+<td style="text-align: right;">99.853–100.146</td>
+<td style="text-align: right;">-1.756% 至 -1.742%</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>修订版同相最低码的帧内阵列 LED 峰值为 6.448 mA，错相为 0.822 mA。共享 BIAS 端在第二帧的峰峰变化由 1371.6 mV 减至 438.5 mV。中心像素从输入上升沿起算达到本地稳态电流 90% 的时间，分别为 209.2 ns 与 44.7 ns。波形图右下角色标放大像素间的微小差别，白框标出最差本地偏差。该点位于行 7、列 1。最大步长从 100 ns 减半后，逐颗电荷最大改变量为 0.00069 pC。绝对准度还受到电流镜、基准、设定电阻、供电和随机失配的影响。</p>
+<p><img alt="修订后有源阵列的真实输出电流波形与最低电荷误差" src="display-pex-wave.png" /></p>
+<h2 id="_4">数值工作点的一个陷阱</h2>
+<p>初版提取电容和金属标记电阻的对照在单次直流求解中打印了完成，但监视电流约 48–51 µA。相同电路恒定输入后的瞬态演化显示，监视电流继续走向约 100 µA，用早先读数做分母会人为制造误差。该对照改用各固定图案 100 µs 建立、读回末 20 µs 的检查。修订版全亮时也出现过类似情况，单次直流求解给出 66.763 µA 监视电流，相同设置和负载持续导通 100 µs 后为 100.309 µA。修订版另用连续 18 个静态图案，覆盖全关、全开、各行与各列，每个保持 36 µs，比较结束前 6.0 至 0.2 µs 内各路电流。18 个图案均通过，末段逐像素最大漂移为 0.000013 µA。用像素所在行和列分别寻址，共查对 1,024 个开关状态。面积由独立的逐段积分复算。<a href="../../../evidence/array8-active-display/dc-diagnostics.json">工作点反例与独立核验</a> · <a href="../../../evidence/array8-active-display/r3-steady.json">修订版恒定图案原始证据</a></p>
+<p>这里报告 LED 电荷及电流。仍需在像素间测量光量、击穿或漏电失效、赖以产生灰度的短脉冲光效率与温度漂移。小幅调整最低码脉宽的独立对照见<a href="display-trim.html">脉宽灵敏度实验</a>。当前实验的 1 MHz 是时隙时钟，PWM 周期为 256 µs，重复频率约 3.91 kHz。</p></main></body></html>

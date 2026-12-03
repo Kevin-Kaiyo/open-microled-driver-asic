@@ -9,39 +9,43 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[2]
-DOC=ROOT/'docs/research/array8-first'
-QA=ROOT/'build/array8-publishing/pages'
-TAG='array8-first-20261203'
+DATES={'array8-first':'2026-12-03','array8-active':'2026-12-04'}
 
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--browser',required=True,help='Chromium or Google Chrome executable')
+    p.add_argument('--stage',choices=DATES,default='array8-first')
     args=p.parse_args()
-    QA.mkdir(parents=True,exist_ok=True)
-    pdf=DOC/'technical-report.pdf'
+    stage=args.stage
+    date=DATES[stage]
+    tag=stage+'-'+date.replace('-','')
+    report=ROOT/'docs/research'/stage
+    qa=(ROOT/'build/array8-publishing' if stage=='array8-first' else ROOT/'build/array8-active-publication')/'pages'
+    qa.mkdir(parents=True,exist_ok=True)
+    pdf=report/'technical-report.pdf'
     records=[]
     with sync_playwright() as api:
         browser=api.chromium.launch(executable_path=args.browser)
         for width in (1280,390):
             page=browser.new_page(viewport=dict(width=width,height=860))
-            for source in sorted(DOC.glob('*.html')):
+            for source in sorted(report.glob('*.html')):
                 page.goto(source.as_uri(),wait_until='load')
                 page.evaluate('document.fonts.ready')
                 checks=page.evaluate("""() => ({width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,figures:[...document.images].map(i=>i.complete && i.naturalWidth>0)})""")
                 assert checks['overflow']<=1 and all(checks['figures']), (source,checks)
                 records.append(dict(page=source.name,**checks))
                 if width==1280 and source.name=='index.html':
-                    page.evaluate(r"""([prefix,base])=>{for(const a of document.querySelectorAll('a[href]'))if(a.href.startsWith(prefix)) {let path=a.href.slice(prefix.length); if(path.startsWith('docs/research/array8-first/') && path.endsWith('.html')) path=path.replace(/index\.html$/, 'README.md').replace(/\.html$/, '.md'); a.href=base+path;}}""",[ROOT.as_uri()+'/',f'https://github.com/Kevin-Kaiyo/open-microled-driver-asic/blob/{TAG}/'])
+                    page.evaluate(r"""([prefix,base,reportDir])=>{for(const a of document.querySelectorAll('a[href]'))if(a.href.startsWith(prefix)) {let path=a.href.slice(prefix.length); if(path.startsWith(reportDir) && path.endsWith('.html')) path=path.replace(/index\.html$/, 'README.md').replace(/\.html$/, '.md'); a.href=base+path;}}""",[ROOT.as_uri()+'/',f'https://github.com/Kevin-Kaiyo/open-microled-driver-asic/blob/{tag}/',f'docs/research/{stage}/'])
                     page.pdf(path=pdf,prefer_css_page_size=True,print_background=True,display_header_footer=True,
-                             header_template='<span></span>',footer_template='<div style="width:100%;margin:0 19mm;font:9px Arial;color:#496a75;display:flex;justify-content:space-between"><span>Open MicroLED Driver ASIC · 8 × 8 · 2026-12-03</span><span class="pageNumber"></span></div>')
+                             header_template='<span></span>',footer_template=f'<div style="width:100%;margin:0 19mm;font:9px Arial;color:#496a75;display:flex;justify-content:space-between"><span>Open MicroLED Driver ASIC · 8 × 8 · {date}</span><span class="pageNumber"></span></div>')
             page.close()
         browser.close()
     doc=pymupdf.open(pdf)
     previews=[]
     for i,page in enumerate(doc):
         pix=page.get_pixmap(matrix=pymupdf.Matrix(1.1,1.1))
-        out=QA/f'page-{i+1:02d}.png'
+        out=qa/f'page-{i+1:02d}.png'
         pix.save(out)
         im=Image.open(out).convert('RGB')
         im.thumbnail((330,460))
@@ -52,9 +56,9 @@ def main():
             x,y=8+(j%3)*340,5+(j//3)*482
             canvas.paste(im,(x,y))
             ImageDraw.Draw(canvas).text((x+4,y+460),str(start+j+1),fill='black')
-        canvas.save(QA/f'sheet-{start//6+1}.png')
+        canvas.save(qa/f'sheet-{start//6+1}.png')
     data=dict(web=records,pdf_pages=len(doc),pdf_sha256=hashlib.sha256(pdf.read_bytes()).hexdigest())
-    (ROOT/'evidence/array8-first/report-checks.json').write_text(json.dumps(data,indent=2)+'\n')
+    (ROOT/'evidence'/stage/'report-checks.json').write_text(json.dumps(data,indent=2)+'\n')
     print(len(doc),'pages')
 
 

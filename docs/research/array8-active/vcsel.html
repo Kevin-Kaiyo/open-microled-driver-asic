@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>850 nm VCSEL 阵列的本地设定、逐路接收门槛与休眠</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="850-nm-vcsel">850 nm VCSEL 阵列的本地设定、逐路接收门槛与休眠</h1>
+<p>这里保留 8×8、3/7 mA、150 fF、0.5 Ω / 0.2 nH 封装、原输入级 330 Ω 和原接收 5 GHz。SS、TT、FF 分别检查硅驱动慢热低压、典型、快冷高压，已引用的 VCSEL 光电数据仍为 25 °C。一组直流实验联立 64 份有源驱动器和 GDS 电源、回流电阻。激光发射时域及光学汇合的各自范围在下文给出。</p>
+<p><img alt="主参考、逐路电流镜、睡眠输出开关和接收门槛DAC实际连接" src="vcsel-schematic.png" /></p>
+<h2 id="150-mv">使 150 mV 电流设定跟随每个像素的地</h2>
+<p>前一阶段将板端的 150 mV 和 326.3 mV 直接送到像素。电流检测和局部稳压反馈使用像素的地。两处地电位不同，检测电阻实际分到的电压随位置改变。</p>
+<p>新电路在板端用 GF180 PMOS 差分输入的双级放大器、NMOS 和 15 kΩ 形成负反馈，板端精密 150 mV 输入决定约 10 µA 的主电流。两只二极管连接 PMOS 产生共源共栅偏置 G1、G2。每路两只 32/4 µm 的 PMOS 复制电流，经串联的 17.632 kΩ 和 15 kΩ 流到本路地。于是 VSET 约为本地地加 150 mV，VREGSET 约为本地地加 326.3 mV。电阻下端与该像素的检测源极和调节器分压下端取同一个地抽头。该连接需要在实际有源版图中用独立感测支路落实。</p>
+<p>主参考只实例化一次，每个发射器有一对镜像管和两只本地分压电阻。保留的外部边界是一个以板端地为基准的精密 150 mV 源，片上带隙及其上电仍待设计。电流镜供电和两条栅极偏置的布线会引入新的空间误差。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>慢热 3/7 mA 棋盘，激光电源和回流</th>
+<th>设定电路</th>
+<th style="text-align: right;">VSET 相对本地地（mV）</th>
+<th style="text-align: right;">通过电流 ±1%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>四主干上下端</td>
+<td>原板端设定</td>
+<td style="text-align: right;">74.447–130.172</td>
+<td style="text-align: right;">0/64</td>
+</tr>
+<tr>
+<td>理想供回母线</td>
+<td>本地电流镜</td>
+<td style="text-align: right;">149.984–149.984</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>四主干上下端</td>
+<td>本地电流镜</td>
+<td style="text-align: right;">149.984–149.984</td>
+<td style="text-align: right;">47/64</td>
+</tr>
+<tr>
+<td>逐行理想触点</td>
+<td>本地电流镜</td>
+<td style="text-align: right;">149.984–149.984</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>逐行触点，Ω/点 0.1</td>
+<td>本地电流镜＋休眠电路</td>
+<td style="text-align: right;">149.984–149.984</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>逐行触点，Ω/点 1</td>
+<td>本地电流镜＋休眠电路</td>
+<td style="text-align: right;">149.984–149.984</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td>逐行触点，Ω/点 5</td>
+<td>本地电流镜＋休眠电路</td>
+<td style="text-align: right;">149.984–149.984</td>
+<td style="text-align: right;">32/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐行馈电案例在每轨 4 根纵向主干的 8 个行交点和底部端点分别送电，共 36 处。有限触点版本在每处加同值串联电阻。该电阻是对键合和上游馈点的灵敏度假设。0.1 Ω/点下把本地两只电阻同步改变 ±0.5%，SS、TT、FF 棋盘九组条件均为 64/64。慢热下两只电阻同时降低 1%，64 路均越过电流误差下限。电阻之间的相对误差、独立检测电阻与 MOS 随机失配仍需另行测试。</p>
+<p><img alt="板端与本地参考条件下的阵列电流误差热图" src="vcsel-reference-map.png" /></p>
+<p><strong>为什么还要给参考正电源单独布线。</strong> 另把每行八个发射器的模拟参考正电源、G1 和 G2 沿行连接，相邻给定相同串联电阻。上游 0.1 Ω/点的激光电源和回流保持相同。参考正电源同时给原有伺服放大器供电，其电流在供电线上产生压降。实际栅源电压随距离改变，镜像电流因此出现梯度。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th style="text-align: right;">参考线路假设段电阻</th>
+<th>参考沿行馈入</th>
+<th style="text-align: right;">本地 VSET（mV）</th>
+<th style="text-align: right;">合格通道</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.25 Ω</td>
+<td>单端</td>
+<td style="text-align: right;">149.039–149.774</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td style="text-align: right;">1 Ω</td>
+<td>单端</td>
+<td style="text-align: right;">146.231–149.145</td>
+<td style="text-align: right;">8/64</td>
+</tr>
+<tr>
+<td style="text-align: right;">1 Ω</td>
+<td>两端</td>
+<td style="text-align: right;">148.935–149.564</td>
+<td style="text-align: right;">64/64</td>
+</tr>
+<tr>
+<td style="text-align: right;">5 Ω</td>
+<td>单端</td>
+<td style="text-align: right;">133.812–146.258</td>
+<td style="text-align: right;">0/64</td>
+</tr>
+<tr>
+<td style="text-align: right;">5 Ω</td>
+<td>两端</td>
+<td style="text-align: right;">144.793–147.895</td>
+<td style="text-align: right;">0/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>参考网应从两端或多点供电。行内参考电源的电阻和负载应由版图和封装提取。本轮 GDS 几何只覆盖激光电源与回流。<a href="../../../evidence/array8-active-vcsel/dc.json">64 路直流证据</a> · <a href="../../../evidence/array8-active-vcsel/dc-revisions.json">参考线两端馈入</a></p>
+<h2 id="_1">使发光通道进入真正的低电流状态</h2>
+<p>低码时，基流支路约 3 mA，调制支路的 4 mA 被导向假负载。关闭一路需要同时处理这两条电流。初版用 MOS 开关把 VSET 切到本地地。低设定附近的有限放大增益、输出摆幅和器件特性仍留下电流。改版给基流、尾流输出 NMOS 各加一对 CMOS 传输门及一个对本地地的栅极放电 NMOS。休眠时断开两组输出管的控制栅，立即放电，同时降低 VSET。激光与假负载稳压器、精密参考和模拟回路保持有电。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>慢热，低码进入休眠 2 µs</th>
+<th style="text-align: right;">睡眠导电电流（µA）</th>
+<th style="text-align: right;">降至 1 µA 并保持的时间（ns）</th>
+<th style="text-align: right;">恢复并保持 3 mA ±1%（ns）</th>
+<th style="text-align: right;">唤醒峰值（mA）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VSET 拉低</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">未达到</td>
+<td style="text-align: right;">1367.1</td>
+<td style="text-align: right;">2.999</td>
+</tr>
+<tr>
+<td>VSET 拉低＋隔离钳位</td>
+<td style="text-align: right;">1.36e-05</td>
+<td style="text-align: right;">6.37</td>
+<td style="text-align: right;">799.2</td>
+<td style="text-align: right;">3.021</td>
+</tr>
+<tr>
+<td>隔离钳位＋200 ns 设定缓升</td>
+<td style="text-align: right;">1.36e-05</td>
+<td style="text-align: right;">6.36</td>
+<td style="text-align: right;">2532.6</td>
+<td style="text-align: right;">5.460</td>
+</tr>
+</tbody>
+</table></div>
+<p>时间从 1 ns 控制边沿结束计起，持续区间截至下次切换或仿真终点。极低关断电流仅表明已低于 1 µA 的仿真判据，数值受低电流延拓和求解容差影响。给 VSET 加 20 kΩ / 10 pF 缓升是一次失败对照。隔离后反馈控制栅可积累误差，重新接入时的瞬态取决于控制环状态。仅减缓设定电压会使慢热峰值达到 5.46 mA、快冷达到 8.17 mA。保留快设定和独立栅极钳位在三角的峰值均低于 3.04 mA。有限步长对照见原始结果。</p>
+<p><img alt="睡眠瞬间和唤醒后微秒尺度光源电流波形" src="vcsel-wake.png" /></p>
+<p>在每轨 0.1 Ω/点的真实几何共用电源网，固定中心为高码，其余 63 路都保持低码时，64 套发端的正向总供能约 1.927 W。关闭这 63 路的两组输出栅极后为 0.550 W。另在 0.25 Ω/段双端模拟参考布线下，同样保持 63 路休眠，将它们的两条外部命令同时置高，让两个上游 CMOS 输出都维持低，从而减少输入衰减电阻的直流功耗。该成对直流对照从 0.549 W 降至 0.341 W。双高是休眠协议中的命令组合。稳压器泄放电阻、偏置和参考仍持续耗电。以上是固定码工作点，不按 6.4 Gb/s 除算已交付位能耗。</p>
+<h3 id="63">63 路睡眠是否会影响还在工作的那一路</h3>
+<p>单独的慢热 ngspice 瞬态把 64 份驱动同时接入共用 G1/G2 和 0.1 Ω/点的 GDS 供电/回流。中心第 27 路持续发高码，其余 63 路从棋盘码进入睡眠，随后恢复原码。下表中每一行均以真实瞬态电流计算。分行模式让每一行比前一行晚 80 ns 切换。测试观察连续高码电流和任何一颗发光器件的峰值，动态光串扰另行重放。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th style="text-align: right;">每行错开</th>
+<th>供电与回流触点</th>
+<th style="text-align: right;">电流环补偿 / 最大步长</th>
+<th style="text-align: right;">持续高码中心电流（mA）</th>
+<th style="text-align: right;">阵列最大瞬时电流/颗（mA）</th>
+<th style="text-align: right;">63 路休眠窗口功率（mW）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0 ns</td>
+<td>原 36 对</td>
+<td style="text-align: right;">5 pF / 2 ns</td>
+<td style="text-align: right;">6.935–7.152</td>
+<td style="text-align: right;">7.179</td>
+<td style="text-align: right;">551.7</td>
+</tr>
+<tr>
+<td style="text-align: right;">80 ns</td>
+<td>每路加 1 对</td>
+<td style="text-align: right;">5 pF / 1 ns</td>
+<td style="text-align: right;">6.997–7.001</td>
+<td style="text-align: right;">7.037</td>
+<td style="text-align: right;">551.8</td>
+</tr>
+<tr>
+<td style="text-align: right;">80 ns</td>
+<td>原 36 对</td>
+<td style="text-align: right;">1.5 pF / 2 ns</td>
+<td style="text-align: right;">6.874–7.168</td>
+<td style="text-align: right;">7.168</td>
+<td style="text-align: right;">552.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80 ns</td>
+<td>中心加 1 对</td>
+<td style="text-align: right;">5 pF / 2 ns</td>
+<td style="text-align: right;">6.986–7.021</td>
+<td style="text-align: right;">7.179</td>
+<td style="text-align: right;">551.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">80 ns</td>
+<td>每路加 1 对</td>
+<td style="text-align: right;">5 pF / 2 ns</td>
+<td style="text-align: right;">6.997–7.001</td>
+<td style="text-align: right;">7.037</td>
+<td style="text-align: right;">551.8</td>
+</tr>
+<tr>
+<td style="text-align: right;">80 ns</td>
+<td>隔行隔列加 16 对</td>
+<td style="text-align: right;">5 pF / 2 ns</td>
+<td style="text-align: right;">6.935–7.150</td>
+<td style="text-align: right;">7.168</td>
+<td style="text-align: right;">552.1</td>
+</tr>
+<tr>
+<td style="text-align: right;">80 ns</td>
+<td>原 36 对</td>
+<td style="text-align: right;">5 pF / 2 ns</td>
+<td style="text-align: right;">6.935–7.152</td>
+<td style="text-align: right;">7.179</td>
+<td style="text-align: right;">552.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>原供回流上错开开关能分散瞬时总电流，但未消除中心反馈观察到的地电位变化。地的突然回落会在光源电流环跟随期间引起短暂上冲。把基流和尾流的补偿电容从 5 pF 改成 1.5 pF，中心过冲反而加剧。沿原 GDS 节点给持续高码中心单独增加一对 0.2 Ω 的供回路径，中心电流就保持在 6.986–7.021 mA。给偶数行、偶数列的 16 个位置增加相同路径时，中心仍冲至 7.150 mA，说明接入位置很重要。给 64 个像素各增加一对，中心电流维持 6.997–7.001 mA，所有发光器件的最大瞬时电流为 7.037 mA。把最大步长从 2 ns 减半到 1 ns 后，中心的极值差小于 1 nA。尚需设计能提供这些端口的实际顶层金属、封装分流和地弹网络，并用任意位置受扰的实载序列验证。</p>
+<p><img alt="63 路逐行开关时中心像素导电电流以及本地地弹" src="vcsel-tile-wake.png" /></p>
+<h2 id="4">把 4 位本地判决电压接回原接收波形</h2>
+<p>实验设接收输出 62.5 µAeq 对应 600 mV，每个 µAeq 对应 2 mV。原仿真归一化量与真实 TIA 电压的关系尚须标定。每路用 15 段电阻连接 600 mV 和 630 mV，在 16 个抽头各用一对 GF180 CMOS 开关选择门槛，静态负载 10 MΩ 并联 50 fF。上游参考电压、互补选择码与校准控制在测试边界。在慢热工况，10 kΩ/段时相对理想码的最大误差约 1.21 µAeq。降到 1 kΩ/段后为 0.18 µAeq，最高正向轨供能约每路 1.30 µW，低压参考吸收的功率独立记账。实际 TIA、比较器、时钟、基准生成器和译码器需要另计功耗。此处直接检验 DAC 的 DC 输出与固定接收模型的组合。</p>
+<p>各通道用训练段 448 个已知码元计算高、低两组接收电平的均值，取两者中点并选择最接近的实际 DAC 电平。随后固定各码和单路冻结的采样相位，再评分 4,096 个有效载荷位。独立种子试验沿用上一帧选出的 64 个码。直接邻居的串入光功率取直接耦合的 2%，斜邻居 0.5%。通过条件是每路训练与载荷均零错、幅度至少 7.5 µAeq、单侧时间至少 0.37 UI。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>上一阶段发射波形，64 路错开 PRBS 相位</th>
+<th style="text-align: right;">固定门槛通过</th>
+<th style="text-align: right;">逐路 DAC 通过</th>
+<th style="text-align: right;">最差时间（UI）</th>
+<th style="text-align: right;">改后全阵列错位数 / 262,144</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SS6.4</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.3040 → 0.3845</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SS6.4-holdout</td>
+<td style="text-align: right;">5/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.3316 → 0.4099</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SS8.8</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0.0000 → 0.0000</td>
+<td style="text-align: right;">1379</td>
+</tr>
+<tr>
+<td>TT8.8</td>
+<td style="text-align: right;">20/64</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.3348 → 0.3965</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="逐路数字码和固定采样时刻下的接收波形" src="vcsel-threshold.png" /></p>
+<h2 id="_2">用改后的发射器和实际重启码流检查接收</h2>
+<p>每组重新求解完整 GF180 发射器、跟随本地地的镜像参考、栅极隔离与钳位、原有输入和激光器封装。休眠初态采用关闭通道的直流解。使能后发送与冻结试验逐位相同的完整帧。下表使用原来单通道训练得到的采样相位。收发命令带宽、光源动态、5 GHz 接收响应和负载不变。对每帧所有正向源端口积分再除以 4,096 个尝试有效位，含一整组主参考，但这里驱动一条数据通道。阵列只能按每 64 路共用一次主参考计费。以 SS6.4 对照，原单路活动的冻结发端约 5.901 pJ/尝试有效位。接收端功耗仍须独立验证。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>发射状态</th>
+<th style="text-align: right;">训练错 / 载荷错</th>
+<th style="text-align: right;">最差时间（UI）</th>
+<th style="text-align: right;">最低幅度（µAeq）</th>
+<th style="text-align: right;">发端 pJ/尝试有效位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SS6.4</td>
+<td>持续使能</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">0.4052</td>
+<td style="text-align: right;">28.726</td>
+<td style="text-align: right;">5.939</td>
+</tr>
+<tr>
+<td>SS6.4</td>
+<td>休眠后，保护间隔 -0 ns，Gear2</td>
+<td style="text-align: right;">212 / 2061</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">-85.431</td>
+<td style="text-align: right;">2.343</td>
+</tr>
+<tr>
+<td>SS6.4</td>
+<td>休眠后，保护间隔 4500 ns</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">0.4127</td>
+<td style="text-align: right;">24.502</td>
+<td style="text-align: right;">5.918</td>
+</tr>
+<tr>
+<td>SS6.4</td>
+<td>休眠后，保护间隔 1049 ns</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">0.3153</td>
+<td style="text-align: right;">12.995</td>
+<td style="text-align: right;">5.001</td>
+</tr>
+<tr>
+<td>SS6.4-holdout</td>
+<td>休眠后，保护间隔 4500 ns</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">0.4182</td>
+<td style="text-align: right;">24.647</td>
+<td style="text-align: right;">5.882</td>
+</tr>
+<tr>
+<td>SS6.4-holdout</td>
+<td>休眠后，保护间隔 1049 ns</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">0.3314</td>
+<td style="text-align: right;">13.176</td>
+<td style="text-align: right;">4.965</td>
+</tr>
+<tr>
+<td>SS8.8</td>
+<td>休眠后，保护间隔 1049 ns</td>
+<td style="text-align: right;">41 / 71</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">-2.940</td>
+<td style="text-align: right;">3.690</td>
+</tr>
+<tr>
+<td>TT8.8</td>
+<td>休眠后，保护间隔 1049 ns</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">0.4033</td>
+<td style="text-align: right;">23.839</td>
+<td style="text-align: right;">4.477</td>
+</tr>
+</tbody>
+</table></div>
+<p>深睡通道的初始状态由休眠直流解给定。持续低码使能后，慢热、典型、快冷两支电流环同时进入并维持 3 mA / 4 mA ±1% 的时间依次为 3.959、1.124、0.572 µs。慢热 1.049 µs 时分别只有 2.495 和 3.732 mA。前文 2 µs 短睡后重新建立低码约需 0.799 µs，两种初始状态不能共用一个恢复时间。依此选 4.5 µs 深睡保护间隔，第一位前慢热电流达到 3.001 与 3.978 mA。原相位下单通道从 0.3153 UI 提高到 0.4127 UI，独立码型为 0.4182 UI。零保护对照出现 2,061/4,096 错位。零保护梯形积分在唤醒沿失去收敛，改用 Gear2 完整求解并留存两份记录。其余快速帧使用冻结的位周期/40 最大步长，4.5 µs 的慢建立段允许 0.5 ns。对 1.049 µs 在两种求解方案下复算，单侧时间偏差低于 0.00001 UI，能耗偏差低于 0.00001 pJ/尝试位。<a href="../../../evidence/array8-active-vcsel/readiness.json">深睡偏置建立</a></p>
+<p>4.5 µs 等待与正式一帧发送需要分别计费。本次慢热 6.4 Gb/s 训练用帧的等待耗能 114.87 nJ，发送窗约 5.918 pJ/尝试有效位，其中单份共享主参考约 0.039 pJ/位。若每次只发 4,096 位就回到深睡，按从使能到最后一位的总供能计算，代价为 33.96 pJ/尝试有效位，有效吞吐 0.797 Gb/s。若后续帧各保持 640 ns 且无需重复等待，算术上连续至少八帧才可令含唤醒的净速率超过 3.2 Gb/s。多帧的温度漂移和稳态吞吐仍需系统试验。<a href="../../../evidence/array8-active-vcsel/guard-energy.json">端口积分和突发吞吐</a></p>
+<p>将改后完整发射波形投入 64 路光耦合模型，在同样的相位、光学串扰和前面已经确定的 DAC 码下再评估一遍。每个光学位置独立评分，所有位置共享一个发射单元的原生波形并按数据相位错开。此重放与包含金属、64 份发射器及真实关断边沿的共电源瞬态分别运行。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>唤醒后的 64 路重放（默认 1.049 µs）</th>
+<th style="text-align: right;">通过</th>
+<th style="text-align: right;">最低时间（UI）</th>
+<th style="text-align: right;">最低幅度（µAeq）</th>
+<th style="text-align: right;">载荷错 / 262,144</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SS6.4</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0.2530</td>
+<td style="text-align: right;">8.36</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SS6.4-holdout</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0.2731</td>
+<td style="text-align: right;">8.80</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>TT8.8</td>
+<td style="text-align: right;">63/64</td>
+<td style="text-align: right;">0.3657</td>
+<td style="text-align: right;">19.93</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SS8.8</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">-10.49</td>
+<td style="text-align: right;">17471</td>
+</tr>
+<tr>
+<td>SS6.4，4.5 µs</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.3909</td>
+<td style="text-align: right;">20.60</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SS6.4-holdout，4.5 µs</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.3967</td>
+<td style="text-align: right;">20.63</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>短保护间隔的真实发端波形在慢热 6.4 Gb/s 下使历史 DAC 码和冻结相位的阵列时间余量降到 0.2530 UI。为判断是否只须调整接收，另用 448 个已知训练码在每路实测 DAC 的 16 个电平以及冻结相位左右 0.375 UI 范围内的 25 个相位之间选择，步进为 1/32 UI。先减少训练错位，达到 7.5 µAeq 幅度后取训练段最差单侧时间最大的组合。第一次训练选出的 64 个电平码和相位随后锁定，在独立种子帧上逐路原样使用。这里验证时钟校准算法与电阻串 DAC，实际相位插值器仍须设计。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>真发端重放＋逐路电平与相位校准</th>
+<th style="text-align: right;">保护间隔（µs）</th>
+<th style="text-align: right;">通过</th>
+<th style="text-align: right;">最低时间（UI）</th>
+<th style="text-align: right;">最低幅度（µAeq）</th>
+<th style="text-align: right;">载荷错 / 262,144</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SS6.4</td>
+<td style="text-align: right;">1.049</td>
+<td style="text-align: right;">13/64</td>
+<td style="text-align: right;">0.3200</td>
+<td style="text-align: right;">15.27</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SS6.4-holdout</td>
+<td style="text-align: right;">1.049</td>
+<td style="text-align: right;">13/64</td>
+<td style="text-align: right;">0.3199</td>
+<td style="text-align: right;">15.49</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SS6.4</td>
+<td style="text-align: right;">4.5</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.4091</td>
+<td style="text-align: right;">16.43</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SS6.4-holdout</td>
+<td style="text-align: right;">4.5</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.4034</td>
+<td style="text-align: right;">16.67</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>TT8.8</td>
+<td style="text-align: right;">1.049</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">0.3922</td>
+<td style="text-align: right;">22.44</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SS8.8</td>
+<td style="text-align: right;">1.049</td>
+<td style="text-align: right;">0/64</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">-4.30</td>
+<td style="text-align: right;">3598</td>
+</tr>
+</tbody>
+</table></div>
+<p>短保护时训练和留出帧各只有 13/64 达标。把深睡保护延至 4.5 µs，原 DAC 码、原相位本已能通过 64 路，两端施加 ±2 mV 的门槛偏移时通过数亦保持 64/64；留出帧在更差的偏移方向仍有 0.3874 UI。联合校准后留出帧最小 0.4034 UI、16.67 µAeq。慢热角 8.8 Gb/s 在 1.049 µs 保护下，即使联合校准仍有 3,598 个载荷错位，没有合格通道；本轮未验证延长该速率的保护间隔能否解决。<a href="../../../evidence/array8-active-vcsel/rx-extended-guard.json">冻结 DAC 下两种保护时间</a> · <a href="../../../evidence/array8-active-vcsel/trained-SS6.4-holdout-guard4500-sync.json">冻结校准的独立帧</a></p>
+<p><img alt="慢热两支电流环冷启动和 64 路独立码型的时间余量" src="vcsel-deep-recovery.png" /></p>
+<p>通道工作点、眼图阈值和短时间内的观察错位数都有了直接对照。继续研发时需校准实物光路的空间耦合、温度相关阈值电流、本地比较器失调与噪声、睡眠唤醒过程中的激光开启延迟，并对参考与控制布线完成有源版图及寄生提取。完整链路 BER 和实硅能耗仍待台架。</p>
+<p><a href="../../../scripts/array8_active_vcsel/README.md">复现实验</a> · <a href="../../../scripts/array8_active_vcsel/circuit.py">原始网表生成器</a> · <a href="../../../evidence/array8-active-vcsel/wake.json">关断与唤醒</a> · <a href="../../../evidence/array8-active-vcsel/dac.json">逐路 DAC</a> · <a href="../../../evidence/array8-active-vcsel/rx-actual-wake.json">实际唤醒波形重放</a> · <a href="../../../evidence/array8-active-vcsel/validation.json">逐项核对</a></p></main></body></html>
