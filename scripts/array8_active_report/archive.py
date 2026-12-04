@@ -27,6 +27,13 @@ def select_stage(stage):
         OUT=ROOT/"build/array8-corners-publication"
         LANES=("pvt","mismatch","scale","joint")
         PREFIX="array8-"
+    elif stage=="array8-reference":
+        TAG="array8-reference-20261204"
+        TITLE="8×8 显示阵列参考误差预算与冷启动首帧验证"
+        EV=ROOT/"evidence/array8-reference"
+        OUT=ROOT/"build/array8-reference-publication"
+        LANES=("budget","noise","start","control")
+        PREFIX="array8-ref-"
 
 
 
@@ -118,7 +125,7 @@ def rehearse_restore():
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage",choices=["array8-active","array8-corners"],default="array8-active")
+    parser.add_argument("--stage",choices=["array8-active","array8-corners","array8-reference"],default="array8-active")
     parser.add_argument("group")
     args=parser.parse_args()
     select_stage(args.stage)

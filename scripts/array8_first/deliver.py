@@ -279,7 +279,7 @@ def main(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--science-commit',required=True)
-    parser.add_argument('--stage',choices=('array8-first','array8-active','array8-corners'),default='array8-first')
+    parser.add_argument('--stage',choices=('array8-first','array8-active','array8-corners','array8-reference'),default='array8-first')
     parser.add_argument('--pack',action='store_true',help='Run the four local pack/verify operations before delivery')
     parser.add_argument('--jobs',type=int,choices=range(1,9),default=3)
     parser.add_argument('--attempts',type=int,default=6)
@@ -287,7 +287,7 @@ if __name__=='__main__':
     options=parser.parse_args()
     if options.attempts<1 or options.timeout<10:
         parser.error('A positive attempt count and timeout of at least ten seconds are required')
-    if options.stage in ('array8-active','array8-corners'):
+    if options.stage in ('array8-active','array8-corners','array8-reference'):
         spec=importlib.util.spec_from_file_location('active_archive',ROOT/'scripts/array8_active_report/archive.py')
         archive=importlib.util.module_from_spec(spec)
         spec.loader.exec_module(archive)
@@ -302,4 +302,7 @@ if __name__=='__main__':
         if options.stage=='array8-corners':
             SOURCE_FILES=(MANIFEST,archive.EV/'raw-links.json',REPORT/'index.html',REPORT/'technical-report.pdf',
                           REPORT/'reproduce.html',REPORT/'pvt.html',REPORT/'mismatch.html',REPORT/'scale.html',REPORT/'joint.html')
+        if options.stage=='array8-reference':
+            SOURCE_FILES=(MANIFEST,archive.EV/'raw-links.json',REPORT/'index.html',REPORT/'technical-report.pdf',
+                          REPORT/'reproduce.html',REPORT/'budget.html',REPORT/'noise.html',REPORT/'startup.html',REPORT/'control.html')
     main(options)

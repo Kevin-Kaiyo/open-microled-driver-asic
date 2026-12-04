@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>快冷高压下，参考端噪声会吃掉多少最低灰阶电荷余量</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="_1">快冷高压下，参考端噪声会吃掉多少最低灰阶电荷余量</h1>
+<p>8×8 阵列使用原 R3 全寄生网表、快工艺、−40 °C 和两路电源 +5%。每次开四颗，相邻两组的开通起点相隔 16 µs，每个最低码的半幅脉宽为 1 µs。原有 102 pC 上限只比最强像素高 0.203 pC。这里把设定电阻固定为 5 kΩ、静态参考固定为 497 mV，单独检验 DAC 输出端的扰动。将板端输出阻抗设为 50 Ω 后，安静参考的最强像素为 <strong>101.797 pC</strong>。所测输入峰值受限于 0.5 mV 的图案中，最紧上侧余量为 <strong>0.095 pC</strong>，该图案有 <strong>64/64</strong> 颗同时符合三项判据。其他部件的误差还会共同占用这段余量。<a href="budget.html">静态精度与电阻预算</a></p>
+<h2 id="1-s">参考端怎样影响每一次 1 µs 的导通</h2>
+<figure><img src="noise-circuit.png" alt="板端电压源串联输出阻抗接到差分参考输入，PMOS 调节支路经外接设定电阻反馈，匹配 PMOS 将参考复制到 BIAS"><figcaption>DAC 的 12 位满量程取 1.024 V，1 LSB = 0.25 mV，码 1988 正好对应 497 mV。50 Ω 位于板端电压驱动器输出，5 kΩ 与 30 pF 并联接在调节管的 SENSE 端。放大器另有 N2 节点的 150 pF 补偿网络。内部差分级和补偿级在图中合并为 A，计算使用完整晶体管电路。双极性的 e(t) 加在 50 Ω 前，仿真同时保存 50 Ω 后的芯片 VSET 电压。</figcaption></figure>
+
+<p>静音仿真中，第二帧内芯片 VSET 与 DAC 内部开路电压之差为 <strong>-0.088 至 0.120 mV</strong>。在随后 64 颗一起切到常亮的瞬间（780.005 µs），压差绝对值才达到 0.695 mV。这是 50 Ω 输出电阻上的瞬态压降。当参考端 VSET 升高，输入对 XR_PD1 / XR_PD2 的电流向 SENSE 侧转移，N2 上升。XR_NSTAGE 随即下拉 CTRL，让 PMOS 调节管 XR_PREG 和复制管 XR_POUT 的源栅电压一同增加。前一支提高设定电阻上的电流，后一支提高 BIAS 对应的像素镜像电流。SENSE 的回授使调节过程逐渐稳定。在缓慢变化并且反馈充分时，电阻电流的变化量可用 ΔI ≈ ΔVSENSE / 5 kΩ 估算。0.5 mV 对应约 0.1 µA，持续 1 µs 相当于 0.1 pC，已经与剩余余量同一个数量级。频率升高后，参考环路的幅相、PWM 取样的相位以及脉冲积分窗共同决定结果。<a href="../../../layout/array8_active/r3/schematic.spice">实际参考源与输出网络</a></p>
+<h2 id="_2">频率、相位与最差像素</h2>
+<p>第二帧从 258 µs 起逐颗积分至 514 µs，包含正、负瞬态电流。每种噪声的每组四颗随后保持长亮，开通约 12 µs 后，在与该组最低码相同的噪声相位取 1 µs 电流平均。每个对照都保留相同开通数、空间位置与电源回流。全部 64 颗同时常亮后再取连续 256 µs 均值。每行的三项计数依次为绝对电荷 98–102 pC 合格数、相对局部稳态 ±2% 合格数、包含全亮 95–105 µA 的三项同时合格数。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>注入波形</th>
+<th style="text-align: right;">峰值 / RMS，mV</th>
+<th style="text-align: right;">64 颗电荷范围，pC</th>
+<th style="text-align: right;">距 102 pC 的最小余量，pC</th>
+<th style="text-align: right;">绝对 / 相对 / 三项，颗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>静音</td>
+<td style="text-align: right;">0.000 / 0.000</td>
+<td style="text-align: right;">101.512–101.797</td>
+<td style="text-align: right;">0.203</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>3.90625 kHz，首组正峰</td>
+<td style="text-align: right;">0.500 / 0.354</td>
+<td style="text-align: right;">101.421–101.904</td>
+<td style="text-align: right;">0.096</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>3.90625 kHz，首组负峰</td>
+<td style="text-align: right;">0.500 / 0.354</td>
+<td style="text-align: right;">101.418–101.824</td>
+<td style="text-align: right;">0.176</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>62.5 kHz，首组正峰</td>
+<td style="text-align: right;">0.500 / 0.354</td>
+<td style="text-align: right;">101.612–101.898</td>
+<td style="text-align: right;">0.102</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>62.5 kHz，首组负峰</td>
+<td style="text-align: right;">0.500 / 0.354</td>
+<td style="text-align: right;">101.412–101.697</td>
+<td style="text-align: right;">0.303</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>250 kHz，首组正峰</td>
+<td style="text-align: right;">0.500 / 0.354</td>
+<td style="text-align: right;">101.574–101.859</td>
+<td style="text-align: right;">0.141</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>250 kHz，首组负峰</td>
+<td style="text-align: right;">0.500 / 0.354</td>
+<td style="text-align: right;">101.450–101.735</td>
+<td style="text-align: right;">0.265</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>三个确定性频率</td>
+<td style="text-align: right;">0.489 / 0.218</td>
+<td style="text-align: right;">101.456–101.817</td>
+<td style="text-align: right;">0.183</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>12 条谱线，随机相位 1701</td>
+<td style="text-align: right;">0.496 / 0.178</td>
+<td style="text-align: right;">101.476–101.792</td>
+<td style="text-align: right;">0.208</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>12 条谱线，随机相位 1702</td>
+<td style="text-align: right;">0.497 / 0.153</td>
+<td style="text-align: right;">101.468–101.752</td>
+<td style="text-align: right;">0.248</td>
+<td style="text-align: right;">64/64/64</td>
+</tr>
+<tr>
+<td>3.90625 kHz，首组正峰，压力对照</td>
+<td style="text-align: right;">2.000 / 1.414</td>
+<td style="text-align: right;">101.129–102.212</td>
+<td style="text-align: right;">-0.212</td>
+<td style="text-align: right;">56/64/56</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="noise-frequency.png" alt="不同频率的正负峰相位对整阵列最小电荷余量和每颗电荷变化的影响"><figcaption>不同像素组每隔 16 µs 点亮。第一组脉冲中心位于 258.505 µs。3.90625 kHz 正好每帧一个振荡周期，62.5 kHz 每组一个周期，250 kHz 每组四个周期。首组正峰与负峰由 DAC 输出端定义。取样的相位经过参考环路后还会移动。</figcaption></figure>
+
+<p>3.90625 kHz 的周期覆盖 16 个开通组，同一输入扰动可使不同组一部分增加电荷、一部分减少电荷。62.5 kHz 和 250 kHz 的周期分别为组间隔的 1 倍和四分之一，因此各组重复采到相同相位，空间差异主要由驱动版图与原有导通状态决定。判断最低码精度时，需要同时观察幅度、相位和逐颗电荷，单个全阵列平均电流会掩盖这些位置差别。</p>
+<p>下表从全亮稳定后的 256 µs 电压、电流波形提取注入频率处的复数分量。增益为 SENSE 与 DAC 输出开路电压的幅度之比。后两列电流灵敏度分别由监视 LED 和像素 0 的原生支路读回。末列是第二显示帧逐颗与安静参考作差。三个频点提供独立观察，频点之间的峰值仍需更密扫频验证。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>频率，kHz</th>
+<th style="text-align: right;">SENSE 增益，V/V</th>
+<th style="text-align: right;">SENSE 相位，°</th>
+<th style="text-align: right;">监视支路，µA/mV</th>
+<th style="text-align: right;">全亮像素 0，µA/mV</th>
+<th style="text-align: right;">各像素脉冲 ΔQ，pC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.9062</td>
+<td style="text-align: right;">1.003</td>
+<td style="text-align: right;">-0.9</td>
+<td style="text-align: right;">0.201</td>
+<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">-0.101 至 0.107</td>
+</tr>
+<tr>
+<td>62.5</td>
+<td style="text-align: right;">0.991</td>
+<td style="text-align: right;">-13.6</td>
+<td style="text-align: right;">0.199</td>
+<td style="text-align: right;">0.204</td>
+<td style="text-align: right;">0.099 至 0.101</td>
+</tr>
+<tr>
+<td>250</td>
+<td style="text-align: right;">0.829</td>
+<td style="text-align: right;">-53.8</td>
+<td style="text-align: right;">0.172</td>
+<td style="text-align: right;">0.176</td>
+<td style="text-align: right;">0.060 至 0.063</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_3">在同一频率提高噪声幅值</h2>
+<p>把 3.90625 kHz 正峰与第一组保持对齐，输入峰值从 0.5 mV 增至 2 mV，最大电荷从 <strong>101.905 升至 102.212 pC</strong>，三项同时合格从 <strong>64/64 变为 56/64</strong>。将这一频率成分压回 0.5 mV，是同一晶体管电路、同一位置和同一步长的直接反向对照。DAC 的直流设定、像素的 PWM 脉宽和片内布线均使用同一版本。压力点中的越限像素序号为 0、1、2、3、4、8、10、60，相对同相稳态分母仍有 64/64 颗合格。参考扰动同时抬高导通电流和同相稳态分母，因此相对判据能通过，绝对电荷仍会超过 102 pC。</p>
+<figure><img src="noise-pulse.png" alt="静音、0.5 mV 与2 mV峰值同相注入时像素0的原生电流脉冲及64颗整帧电荷"><figcaption>左侧三条电流曲线在整脉冲纵轴上接近重合，插图放大平台电流相对静音的差值。右侧每个点对应一颗像素的实际积分电荷。</figcaption></figure>
+
+<p>三频图案的频率为 3.90625、62.5、250 kHz，幅度分别为 0.25、0.15、0.10 mV，初相分别为 30°、170°、−40°。另外两组使用同一组 12 条离散谱线，频率跨度 3.90625–250 kHz，采用固定种子生成彼此独立的相位，保留完整系数。对连续时间峰值用细网格采样加导数上界归一化，保证输入绝对值不超过 0.5 mV。各图案以 256 µs 为周期。所有幅值来自工程假设，实际器件的噪声功率谱、低频漂移与板端供电干扰需由台架测定。本次瞬态计算只注入已知输入电压波形。器件模型的本征噪声另以四颗稳态点亮时的 10 Hz–1 MHz 小信号谱估算。器件噪声叠加到整帧开关瞬态的分布及板端实测谱仍待验证。有限样本及频点可用于定位敏感相位，量产失效率仍需统计数据。<a href="../../../scripts/array8_ref_control/spectrum.py">四颗导通工作点的小信号谱计算</a></p>
+<h2 id="_4">如何独立复核</h2>
+<p>这组记录包含 13 个原生 ngspice 瞬态与 360,810 个时间点。每个网表同时测量最低码、同组同相位稳态分母和全亮电流。安静参考与前一阶段采用理想输出阻抗的结果相比，64 颗电荷的最大差为 0.00239 pC，局部分母差为 0.00003 µA。静音及 3.90625 kHz 正峰两个案例将时间步长上限从 200 ns 减半，逐颗电荷最大变化 0.00232 pC。开关边沿由 ngspice 自适应加密。积分复核使用原始浮点时间点。</p>
+<p>从本轮归档恢复原始波形及<a href="../array8-corners/reproduce.md">上一阶段复现说明</a>中的 R3 帧网表、全 RC、参考电路和模型输入后，在仓库根目录运行以下命令。对已经恢复的本阶段输出，分析与出图可直接从 <code>check.py</code> 开始。独立重跑求解时在新的工作副本中只恢复上游输入。</p>
+<pre><code class="language-sh">python scripts/array8_ref_noise/run.py quiet frame-pos frame-neg group-pos group-neg slot4-pos slot4-neg three-spurs --step 200 --jobs 3
+python scripts/array8_ref_noise/run.py quiet frame-pos frame-stress noise-1701 noise-1702 --step 100 --jobs 3
+python scripts/array8_ref_noise/check.py
+python scripts/array8_ref_noise/figures.py
+python scripts/array8_ref_noise/report.py
+</code></pre>
+<p><a href="../../../evidence/array8-ref-noise/noise.json">逐颗电荷、相位对照与原件哈希</a> · <a href="../../../evidence/array8-ref-noise/noise.csv">各工况汇总 CSV</a></p></main></body></html>

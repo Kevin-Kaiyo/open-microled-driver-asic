@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>恢复原始数据与重跑 8×8 参考误差试验</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="88">恢复原始数据与重跑 8×8 参考误差试验</h1>
+<p>本阶段数据分为四组。budget 包含静态误差、电阻和联合端点，noise 包含交流与带限噪声，start 包含上电前导、首帧与直流分母，control 包含电荷校准和 RTL 时序回放。单个 ngspice 台架保存实际求解网表、日志、压缩时间序列和相应的提取模型哈希。</p>
+<h2 id="_1">在新目录恢复</h2>
+<pre><code class="language-sh">git clone --branch array8-reference-20261204 https://github.com/Kevin-Kaiyo/open-microled-driver-asic.git
+cd open-microled-driver-asic
+mkdir -p ../ref-raw
+gh release download array8-reference-20261204 --repo Kevin-Kaiyo/open-microled-driver-asic \
+  --dir ../ref-raw --pattern '*.tar.gz' --pattern raw-manifest.json --skip-existing
+cmp evidence/array8-reference/raw-manifest.json ../ref-raw/raw-manifest.json
+python3.12 scripts/backup/release_bundle.py verify --manifest evidence/array8-reference/raw-manifest.json --asset-dir ../ref-raw
+python3.12 scripts/backup/release_bundle.py restore --manifest evidence/array8-reference/raw-manifest.json --asset-dir ../ref-raw --root .
+</code></pre>
+<p>恢复路径为 <code>build/array8-ref-budget</code>、<code>build/array8-ref-noise</code>、<code>build/array8-ref-start</code>、<code>build/array8-ref-control</code>。清单逐一记录 SHA-256。在 main 分支同名 evidence 目录查阅发布后的下载和恢复回执。<a href="https://github.com/Kevin-Kaiyo/open-microled-driver-asic/releases/tag/array8-reference-20261204">本阶段原始数据</a></p>
+<h2 id="_2">科学输入</h2>
+<p>按上一轮说明恢复 2026-12-04 的 corners 标签里 pvt 和 joint 两组，再按其上游恢复 R3 完整 RC 网表、64 通道时序与原板端参考源输入。重新综合还需要锁定的 GF180MCU-D 7 轨标准单元 Liberty。R3 关键网表 SHA-256 为 <code>8245655dff61db72b4c8845a8c887821947576feb3b29975088c6ccbbe97d28e</code>。模拟使用 ngspice 47/KLU，数字回放用 Icarus Verilog，综合用 Yosys。原始波形计算依赖 Python 3.12、NumPy 2.x，图表另用 Matplotlib。<a href="../array8-corners/reproduce.md">上游阶段恢复步骤</a></p>
+<p>恢复全部数据后可以直接核算。要在新机器从头求解，使用单独检出的仓库，仅恢复上游组，不导入本阶段的 build 原始数据。先将此新检出内 Git 自带的四组 <code>evidence/array8-ref-*</code> 目录移至该检出外的对照目录，保存作为数值基准。各程序会在缺少运行结果时启动求解器。</p>
+<h2 id="_3">逐项复核</h2>
+<ul>
+<li>按<a href="budget.html">误差预算试验</a>和<a href="noise.html">噪声试验</a>中的命令复查全亮电流、同组参考及完整帧内的每颗电荷。</li>
+<li>按<a href="startup.html">冷启动记录</a>先取得未点亮时的监视波形，再重现其实际放行时刻和完整首帧。</li>
+<li>运行 <code>python3.12 scripts/array8_ref_control/trim.py</code> 复算宽公差下的参考校码，再运行 <code>python3.12 scripts/array8_ref_control/trim.py --audit</code> 从归档波形重算电荷。运行 <code>python3.12 scripts/array8_ref_control/gate.py --native</code>，把各场景的实际比较器判决逐拍送入 RTL，核对就绪时刻与所有像素的输出。</li>
+<li>运行 <code>python3.12 scripts/array8_ref_control/code_budget.py</code>，可用上一阶段的两点斜率复算固定参考码的筛选。运行 <code>python3.12 scripts/array8_ref_control/spectrum.py</code> 分别以两种频率采样密度复核像素导通工作点的小信号噪声积分。<a href="https://ngspice.sourceforge.io/docs.html">ngspice 47 官方手册入口</a></li>
+<li>运行 <code>python3.12 scripts/array8_ref_control/sense.py</code> 重跑直接观察 SENSE 的对照。随后执行 <code>python3.12 scripts/array8_ref_control/sense.py --audit</code>，校验原始文件哈希、逐拍判决和两帧各 64 路电荷。数据就绪后运行 <code>python3.12 scripts/array8_ref_control/report.py</code> 重建校准图与控制章节。</li>
+<li>运行 <code>python3.12 scripts/array8_ref_control/mixed.py</code> 并行求解 FS、−40 °C、高压、码 1985 的第二帧和独立直流；使用 <code>--audit</code> 从恢复的波形复核 64 颗、同组直流与上一阶段 FS 对照。</li>
+<li>网页使用 <code>uv run --no-project --with Markdown==3.8.2 python scripts/array8_first/report.py --stage array8-reference</code> 从 Markdown 构建。安装 Playwright、PyMuPDF 与 Pillow 后运行 <code>python scripts/array8_first/pdf.py --stage array8-reference --browser /path/to/chrome</code>，可检查桌面与窄屏插图并重建 PDF。</li>
+</ul></main></body></html>
