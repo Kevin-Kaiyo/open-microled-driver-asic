@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>如何恢复并复核本轮显示试验</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="_1">如何恢复并复核本轮显示试验</h1>
+<p>本阶段沿用 2026-12-04 上一轮的第三版有源模拟宏。新的输出包括每个电路的激励网表、ngspice 日志、多通道原生波形与计算结果。相同的原始数据可从标签 <code>array8-corners-20261204</code> 恢复。<a href="https://github.com/Kevin-Kaiyo/open-microled-driver-asic/releases/tag/array8-corners-20261204">阶段发布</a></p>
+<h2 id="_2">恢复原始证据</h2>
+<p>在新的空目录执行。下载文件和逐成员清单均有 SHA-256 校验。重跑建议另用一个工作区，保留原始记录以便数值比较。</p>
+<pre><code class="language-sh">git clone --branch array8-corners-20261204 https://github.com/Kevin-Kaiyo/open-microled-driver-asic.git
+cd open-microled-driver-asic
+mkdir -p ../array8-corners-data
+gh release download array8-corners-20261204 --repo Kevin-Kaiyo/open-microled-driver-asic \
+  --dir ../array8-corners-data --pattern '*.tar.gz' --pattern raw-manifest.json --skip-existing
+cmp evidence/array8-corners/raw-manifest.json ../array8-corners-data/raw-manifest.json
+python3.12 scripts/backup/release_bundle.py verify --manifest evidence/array8-corners/raw-manifest.json \
+  --asset-dir ../array8-corners-data
+python3.12 scripts/backup/release_bundle.py restore --manifest evidence/array8-corners/raw-manifest.json \
+  --asset-dir ../array8-corners-data --root .
+</code></pre>
+<p>原始文件在 <code>build/array8-pvt</code>、<code>build/array8-mismatch</code>、<code>build/array8-scale</code>、<code>build/array8-joint</code> 四个目录。可用 <code>--group pvt</code>、<code>--group mismatch</code>、<code>--group scale</code> 或 <code>--group joint</code> 分组核验或恢复。上游模拟器、完整工艺库和电子设计工具按原版本安装。</p>
+<h2 id="_3">重建冻结输入</h2>
+<ol>
+<li>参考<a href="../array8-active/reproduce.md">上一阶段恢复说明</a>，恢复 <code>array8-active-20261204</code> 的 <code>layout</code> 和 <code>display</code> 组。其中 <code>build/array8-active-layout/r3/sim/array8_active_rc.spice</code> 是本次仿真共用的 R3 完整 RC 网表，SHA-256 为 <code>8245655dff61db72b4c8845a8c887821947576feb3b29975088c6ccbbe97d28e</code>。原理网表与 GDS 保存在 Git 的 <code>layout/array8_active/r3</code>。</li>
+<li>按<a href="../array8-first/reproduce.md">首轮 8×8 输入清单</a>恢复 <code>array8-first-20261203</code> 的 <code>display</code> 组及 <code>reference-v2-20261024</code> 的上游参考台架，保留 <code>build/array8-display/rtl-slots.csv</code> 与 <code>build/pwm-reference-v2/20261024</code> 原有相对路径。全局开关关闭、本地失配开关启闭及随机种子写在网表中。确定性电阻库为 <code>res_typical</code>。原始日志有生成机器时间，重新求解的日志哈希可变化，电路结果另按数值核验。</li>
+<li>科学脚本采用 Python 3.12、NumPy、Matplotlib、ngspice 47/KLU。数字回归与综合需要 Icarus、Yosys、同版本 GF180 标准单元库。要复现半行时序，请在 RTL 实例上同时配置 <code>ROW_STAGGER=1</code> 与 <code>SPLIT_ROW=1</code>，对应的可执行测试为 <code>scripts/array8_scale_transfer/rtl.py</code>。各专项给出条件、对应命令与记录。<a href="pvt.html">工艺温压</a> · <a href="mismatch.html">随机失配</a> · <a href="scale.html">并发负载与数字逻辑</a> · <a href="joint.html">联合工况</a></li>
+</ol>
+<h2 id="_4">复跑联合温压与失配案例</h2>
+<p>在对应的 Python 环境中运行下列命令。下文的 <code>python</code> 指向装有 NumPy 2.x 的解释器，最后的出图另需要 Matplotlib。一个实验工作目录只同时交给一个求解进程。所有像素的电流为独立支路数据，计算会检查时间轴、实际完成时刻、直流末段漂移、原始波形哈希与抽样身份。</p>
+<pre><code class="language-sh"># 独立重跑时启用。核验已下载的原始数据时跳过本行
+export ARRAY8_JOINT_RERUN_ROOT=&quot;$(mktemp -d)&quot;
+python scripts/array8_joint/run.py --corners hot cold --seeds 7102 7111 8111 --groups 8 4 --jobs 2
+python scripts/array8_joint/run.py --corners coldLEDlow hotLEDhigh --seeds 8111 --groups 4
+python scripts/array8_joint/run.py --corners hot cold --seeds 8111 --groups 4 --modes frame dc --step 200
+for corner in hot cold; do
+  for seed in 7102 7111 8111; do
+    python scripts/array8_joint/calibration.py &quot;$corner&quot; &quot;$seed&quot; screen
+  done
+  python scripts/array8_joint/calibration.py &quot;$corner&quot; 8111 frame --step 200
+  python scripts/array8_joint/calibration.py &quot;$corner&quot; 8111 dc --step 200
+done
+python scripts/array8_joint/calibration.py cold 8111 screen --apply-to coldLEDlow
+python scripts/array8_joint/calibration.py hot 8111 screen --apply-to hotLEDhigh
+python scripts/array8_joint/meter.py --quad build/array8-scale/banks-50ns/trace.txt.gz
+python scripts/array8_joint/analyze.py --plot
+python scripts/array8_joint/report.py
+</code></pre>
+<p>已用新建空输出目录实际重跑 SS/85 °C/低压、种子 7102、八颗同开筛查。同一台机器上的重新求解与原来 3,236 个时间点的压缩波形和器件抽样哈希一致。<a href="../../../evidence/array8-joint/clean-rerun.json">独立重跑记录</a></p>
+<p><code>screen</code> 用首末两行缩短失效定位时间，<code>frame</code> 积分完整第二帧，<code>dc</code> 提供同像素、同开通组合的长导通分母。还原原始数据后，只做核对可直接运行最后三个分析程序。对于不同主机上的模型路径或 ngspice 数值差异，保留旧记录在独立目录，并使用上方的环境变量将新计算的证据写到独立目录。要检查还原的冻结原件，先执行 <code>unset ARRAY8_JOINT_RERUN_ROOT</code>。</p>
+<h2 id="_5">生成阅读版与复核备份</h2>
+<p>在仓库根目录、含 Python-Markdown 的环境运行 <code>python3.12 scripts/array8_first/report.py --stage array8-corners</code>。安装 Playwright、PyMuPDF、Pillow 后运行 <code>python3.12 scripts/array8_first/pdf.py --stage array8-corners --browser /path/to/chrome</code>。后者检查桌面和手机视口的全部插图，并输出可逐页检查的打印稿。</p>
+<p>发布后，main 分支的 <code>evidence/array8-corners/delivery.json</code> 记录远端回读，<code>restore-check.json</code> 记录空目录中实际恢复的文件数及逐文件核验。复查打包规则见 <code>scripts/array8_active_report/archive.py --stage array8-corners</code>。</p></main></body></html>

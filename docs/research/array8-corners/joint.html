@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>温压与局部失配同时存在时，怎样调回最低码</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="_1">温压与局部失配同时存在时，怎样调回最低码</h1>
+<p>本实验问两个问题。共享偏置的建立速度能否支持 1 µs 短脉冲？同一块阵列上的所有像素，能否用同一参考电压同时落在 98–102 pC？前一个问题使用相同开通组合的局部稳态电流归一化，后一个问题直接积分 LED 支路。所有配置均保持 64 颗像素、同一 GDS 提取网表与同一合成 LED 模型。下表中同一随机种子对齐局部器件偏移。SS 与 FF 代表不同全局制造条件。改变温度不会将同一块实物硅从 SS 变成 FF。只对输出管的实际阈值与迁移率偏移另外读回以核对身份。</p>
+<h2 id="_2">两个完整帧的独立样本</h2>
+<p>样本 8111 在前一批 16 个直流抽样之外单独选定，未按其表现挑选。每个数字周期长度为 256 µs，波形含两个周期，对 258–514 µs 积分。各角另跑全亮及对应四颗组的长时间导通以取得独立参考。下表的“同时达标”要求该像素全亮 95–105 µA、最低码绝对 98–102 pC、相对本地稳态 ±2% 三项均满足。最后一列仅计算未参加校准的第 1–7 行。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">VSET，mV</th>
+<th style="text-align: right;">全亮电流，µA</th>
+<th style="text-align: right;">最低码电荷，pC</th>
+<th style="text-align: right;">相对误差，%</th>
+<th style="text-align: right;">同时达标</th>
+<th style="text-align: right;">校准外像素达标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">98.107 至 100.920</td>
+<td style="text-align: right;">98.567 至 99.823</td>
+<td style="text-align: right;">-1.210 至 -1.182</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">56/56</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">504</td>
+<td style="text-align: right;">98.865 至 101.700</td>
+<td style="text-align: right;">99.339 至 100.600</td>
+<td style="text-align: right;">-1.208 至 -1.180</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">56/56</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">99.518 至 103.866</td>
+<td style="text-align: right;">101.375 至 103.303</td>
+<td style="text-align: right;">-0.897 至 -0.869</td>
+<td style="text-align: right;">13/64</td>
+<td style="text-align: right;">10/56</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">489</td>
+<td style="text-align: right;">97.340 至 101.586</td>
+<td style="text-align: right;">99.116 至 101.018</td>
+<td style="text-align: right;">-0.909 至 -0.879</td>
+<td style="text-align: right;">64/64</td>
+<td style="text-align: right;">56/56</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="joint-charge.png" alt="同一片虚拟阵列在慢热、快冷下64颗像素校准前后的电荷和局部归一化误差"><figcaption>每点是一颗实际接入提取电路的像素。阴影横带是验收区间，最左侧八颗用于确定共享 VSET。两列分别保留自己的工况设定。</figcaption></figure>
+
+<h2 id="_3">先减少同时开通数，再决定参考端需要改多少</h2>
+<p>八颗一起开通会同时给八只输出管的栅极充电。共享 BIAS 暂时下降，脉冲前沿少流过的电荷无法在原定关闭时刻后完全补回。每次开四颗可缩短这个过程。若稳态电流或镜像增益本来已偏高，恢复边沿也可能把绝对电荷推过上限。调 VSET 通过参考源与电流镜改变稳态电流，作用与调整开通的同时性不同。LED 电荷是电气量，光强取决于电流对应的出光效率和温度。</p>
+<p>首轮筛查集中在首、末两行共 16 颗，含最低码脉冲、相同组合的长导通与最后的全阵列常亮。每组积分 12 µs，并加上实测暗电流对应的 244 µs。下表用于诊断短脉冲，完整帧结果见上表。相反方向的电源扰动使用同一个样本先复查 500 mV，再沿用训练时确定的参考设定。期间只改变 LED 电源。LED 电源标称 5 V，逻辑供电标称 3.3 V，二极管温度冻结 27 °C，仅改变驱动器温度。网表使用名义电阻和同一份提取互连。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">随机种子</th>
+<th style="text-align: right;">同时开通数</th>
+<th style="text-align: right;">VSET，mV</th>
+<th style="text-align: right;">首末行电荷，pC</th>
+<th style="text-align: right;">相对误差，%</th>
+<th style="text-align: right;">同时达标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">7102</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">97.299 至 97.999</td>
+<td style="text-align: right;">-2.030 至 -2.006</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">7102</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">98.166 至 98.795</td>
+<td style="text-align: right;">-1.241 至 -1.218</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">7102</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">508</td>
+<td style="text-align: right;">99.707 至 100.342</td>
+<td style="text-align: right;">-1.237 至 -1.213</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">7111</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">98.442 至 99.397</td>
+<td style="text-align: right;">-2.026 至 -2.004</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">7111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">99.318 至 100.238</td>
+<td style="text-align: right;">-1.238 至 -1.219</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">7111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">501</td>
+<td style="text-align: right;">99.512 至 100.433</td>
+<td style="text-align: right;">-1.238 至 -1.219</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">97.680 至 98.988</td>
+<td style="text-align: right;">-2.027 至 -2.006</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">98.534 至 99.787</td>
+<td style="text-align: right;">-1.237 至 -1.219</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">504</td>
+<td style="text-align: right;">99.304 至 100.563</td>
+<td style="text-align: right;">-1.235 至 -1.218</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">7102</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">99.837 至 100.894</td>
+<td style="text-align: right;">-1.779 至 -1.767</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">7102</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">100.893 至 101.837</td>
+<td style="text-align: right;">-0.879 至 -0.868</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">7102</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">493</td>
+<td style="text-align: right;">99.423 至 100.364</td>
+<td style="text-align: right;">-0.918 至 -0.908</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">7111</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">101.554 至 103.009</td>
+<td style="text-align: right;">-1.782 至 -1.773</td>
+<td style="text-align: right;">2/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">7111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">102.612 至 104.013</td>
+<td style="text-align: right;">-0.907 至 -0.895</td>
+<td style="text-align: right;">0/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">7111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">484</td>
+<td style="text-align: right;">99.297 至 100.675</td>
+<td style="text-align: right;">-0.931 至 -0.917</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">100.349 至 102.351</td>
+<td style="text-align: right;">-1.789 至 -1.767</td>
+<td style="text-align: right;">15/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">101.359 至 103.284</td>
+<td style="text-align: right;">-0.913 至 -0.893</td>
+<td style="text-align: right;">5/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">489</td>
+<td style="text-align: right;">99.119 至 101.014</td>
+<td style="text-align: right;">-0.907 至 -0.887</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，逻辑 −5%，LED +5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">98.890 至 100.147</td>
+<td style="text-align: right;">-1.232 至 -1.215</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>SS 85 °C，逻辑 −5%，LED +5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">504</td>
+<td style="text-align: right;">99.662 至 100.926</td>
+<td style="text-align: right;">-1.230 至 -1.213</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，逻辑 +5%，LED −5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">100.892 至 102.810</td>
+<td style="text-align: right;">-0.915 至 -0.896</td>
+<td style="text-align: right;">12/16</td>
+</tr>
+<tr>
+<td>FF −40 °C，逻辑 +5%，LED −5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">489</td>
+<td style="text-align: right;">98.638 至 100.526</td>
+<td style="text-align: right;">-0.931 至 -0.911</td>
+<td style="text-align: right;">16/16</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_4">校准需要测什么</h2>
+<p>第一行八颗分两次各开四颗，以八颗平均电荷选一个全阵列共用码。设首行平均为 Q₀，候选参考电压取 500 mV × 100 pC / Q₀，四舍五入到 1 mV，并限制在 475–525 mV。这个一阶比例只选一次电压，实际合格判定全部重新求解非线性晶体管网表。各温度分别选码，同一工况下冻结电压再看其他 56 颗。样本间独立漂移可使一个共享码的可用范围收窄。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">随机种子</th>
+<th style="text-align: right;">首行平均电荷，pC</th>
+<th style="text-align: right;">全阵列共用 VSET，mV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">7102</td>
+<td style="text-align: right;">101.4055</td>
+<td style="text-align: right;">493</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">7111</td>
+<td style="text-align: right;">103.3925</td>
+<td style="text-align: right;">484</td>
+</tr>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">102.2697</td>
+<td style="text-align: right;">489</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">7102</td>
+<td style="text-align: right;">98.5066</td>
+<td style="text-align: right;">508</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">7111</td>
+<td style="text-align: right;">99.8369</td>
+<td style="text-align: right;">501</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">8111</td>
+<td style="text-align: right;">99.1257</td>
+<td style="text-align: right;">504</td>
+</tr>
+</tbody>
+</table></div>
+<p>训练时可逐组点亮，测量独立 VARRAY 供电端的电流，对整个组窗积分并除像素数。对于同一批典型角原生波形，直接积分全部 64 条 LED 支路形成交叉检查。支路总和与电源的差涵盖提取电容在窗口边界储存或释放的电荷。这个测试不包含仪器噪声、测量分辨率或外部封装去耦电流。单个共享探针只给出组平均。要看单颗离散还需逐颗寻址测量。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>时序</th>
+<th style="text-align: right;">每帧分组数</th>
+<th style="text-align: right;">VARRAY 一帧积分，pC</th>
+<th style="text-align: right;">全部 LED 支路，pC</th>
+<th style="text-align: right;">最大每颗平均偏差，pC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R3-row8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6396.9773</td>
+<td style="text-align: right;">6396.9669</td>
+<td style="text-align: right;">0.000167</td>
+</tr>
+<tr>
+<td>R3-group4</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">6452.7752</td>
+<td style="text-align: right;">6452.7617</td>
+<td style="text-align: right;">0.000260</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_5">从电荷余量估算参考精度预算</h2>
+<p>两次实际电路求解给出每颗像素从 500 mV 到校准电压时的电荷改变量。以下斜率取每颗自己的 ΔQ/ΔV，再对 64 颗的允许区间取交集。实际电荷余量来自校准点的原生波形。最后一列是围绕这个工作点的一阶估算，适用于规划参考 DAC 精度和后续扫压范围。只有真正跑过的电压点可以列入仿真通过表。板级噪声、设定电阻公差及 LED 热漂移还会占用余量。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: right;">校准 VSET，mV</th>
+<th style="text-align: right;">距最近电荷界限，pC</th>
+<th style="text-align: right;">灵敏度范围，pC/mV</th>
+<th style="text-align: right;">估算全阵列允许 VSET，mV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FF −40 °C，双轨 +5%</td>
+<td style="text-align: right;">489</td>
+<td style="text-align: right;">0.982</td>
+<td style="text-align: right;">0.205–0.208</td>
+<td style="text-align: right;">483.57–493.73</td>
+</tr>
+<tr>
+<td>SS 85 °C，双轨 −5%</td>
+<td style="text-align: right;">504</td>
+<td style="text-align: right;">1.339</td>
+<td style="text-align: right;">0.193–0.194</td>
+<td style="text-align: right;">497.06–511.20</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">数据和证据范围</h2>
+<p>独立分析程序按端点插值和梯形积分复核 30 份原生波形、202,262 个时间点。相同工艺温压与种子的不同激励或设定之间，完成 22 次输出管失配数值一致性检查。每份明细保留网表、波形、日志、提取模型与抽样参数文件的 SHA-256。变温的参考 DAC、可查温度的控制逻辑、仪器噪声、实物 LED 结温与光学均匀性均待实物平台验证。<a href="../../../evidence/array8-joint/joint-summary.json">逐案例统计</a> · <a href="../../../evidence/array8-joint/board-current.json">供电端积分误差</a> · <a href="reproduce.html">重跑方法</a></p></main></body></html>

@@ -14,10 +14,24 @@ TITLE="8×8 有源显示阵列、器件频响与 VCSEL 驱动验证 · 2026-12-0
 EV=ROOT/"evidence/array8-active"
 OUT=ROOT/"build/array8-active-publication"
 LANES=("layout","display","optics","vcsel")
+PREFIX="array8-active-"
+
+
+def select_stage(stage):
+    """Set every path and release identity together before collecting raw files."""
+    global TAG,TITLE,EV,OUT,LANES,PREFIX
+    if stage=="array8-corners":
+        TAG="array8-corners-20261204"
+        TITLE="8×8 显示阵列最低灰阶的工艺角、局部失配与修正验证"
+        EV=ROOT/"evidence/array8-corners"
+        OUT=ROOT/"build/array8-corners-publication"
+        LANES=("pvt","mismatch","scale","joint")
+        PREFIX="array8-"
+
 
 
 def inputs(lane):
-    source=ROOT/"build"/("array8-active-"+lane)
+    source=ROOT/"build"/(PREFIX+lane)
     files=[]
     links={}
     for p in sorted(source.rglob("*")):
@@ -104,8 +118,12 @@ def rehearse_restore():
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group",choices=[*LANES,"combine","restore-check"])
+    parser.add_argument("--stage",choices=["array8-active","array8-corners"],default="array8-active")
+    parser.add_argument("group")
     args=parser.parse_args()
+    select_stage(args.stage)
+    if args.group not in (*LANES,"combine","restore-check"):
+        parser.error("Choose a group in this stage, combine, or restore-check.")
     if args.group=="combine":
         combine()
     elif args.group=="restore-check":

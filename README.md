@@ -1,5 +1,7 @@
 # Open MicroLED Driver ASIC
 
+**8×8 显示阵列最低灰阶的工艺角与失配验证（2026-12-04）** · [研究报告](docs/research/array8-corners/README.md) · [图文版](docs/research/array8-corners/index.html) · [PDF](docs/research/array8-corners/technical-report.pdf)。在同一份有源版图提取网表上区分短脉冲建立误差与绝对电荷误差，复测每次开四颗及共享参考调节。
+
 **8×8 有源显示版图与通信通道验证（2026-12-04）** · [图文报告](docs/research/array8-active/index.html) · [PDF](docs/research/array8-active/technical-report.pdf) · [GitHub 阅读版](docs/research/array8-active/README.md)。沿实际 GDS 检查共享参考与回流，核算最低灰阶、指定偏置的 MicroLED 频响与邻道串光，以及 VCSEL 的逐路门槛和空闲关断。
 
 **8×8 阵列首轮实验（2026-12-03）** · [图文研究报告](docs/research/array8-first/index.html) · [GitHub 阅读版](docs/research/array8-first/README.md) · [研发路线](docs/roadmap.md)。显示面向百万单色像素，高速 MicroLED 与 VCSEL 面向千级发射阵列。首轮考察 64 单元供电、PWM 低灰阶、并发数据和接收余量。

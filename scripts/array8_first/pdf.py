@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[2]
-DATES={'array8-first':'2026-12-03','array8-active':'2026-12-04'}
+DATES={'array8-first':'2026-12-03','array8-active':'2026-12-04','array8-corners':'2026-12-04'}
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
     date=DATES[stage]
     tag=stage+'-'+date.replace('-','')
     report=ROOT/'docs/research'/stage
-    qa=(ROOT/'build/array8-publishing' if stage=='array8-first' else ROOT/'build/array8-active-publication')/'pages'
+    qa=(ROOT/'build/array8-publishing' if stage=='array8-first' else ROOT/'build'/(stage+'-publication'))/'pages'
     qa.mkdir(parents=True,exist_ok=True)
     pdf=report/'technical-report.pdf'
     records=[]

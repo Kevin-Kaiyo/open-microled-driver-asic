@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>8×8 显示阵列最低灰阶的角点与失配验证</title><style>
+:root{--ink:#223c46;--teal:#20636a;--light:#edf5f4;--rule:#cfdedd;--mute:#526c75}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.68 "PingFang SC","Noto Sans CJK SC","Avenir Next",Arial,sans-serif}
+main{max-width:1060px;margin:auto;background:#fff;padding:32px clamp(18px,5vw,60px) 50px}h1,h2,h3{color:var(--teal);line-height:1.35;font-family:"Avenir Next","PingFang SC",sans-serif}
+h1{font-size:clamp(28px,4vw,40px);margin:.3em 0 .45em}h2{font-size:clamp(21px,3vw,28px);margin:1.65em 0 .75em;border-top:1px solid var(--rule);padding-top:.72em}h3{font-size:19px;margin:1.15em 0 .5em}
+p{margin:0 0 0.85em}a{color:var(--teal);overflow-wrap:anywhere}a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px 20px;padding:10px 0;border-bottom:1px solid var(--rule);margin-bottom:20px;font-size:.88em}
+.table-wrap{overflow:auto;margin:.85em 0 1.1em;max-width:100%}table{width:100%;border-collapse:collapse;font-size:.9em}th,td{padding:.45em .58em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}th{background:var(--light);color:var(--teal)}thead{display:table-header-group}
+figure{margin:1.15em 0;text-align:center}figcaption{color:var(--mute);font-size:.88em;text-align:left;margin-top:.35em}img{display:block;margin:auto;max-width:100%;height:auto;max-height:880px}
+code{font-size:.9em;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:var(--light);padding:.65em .8em}blockquote{margin:.8em 0;padding:.5em .8em;border-left:3px solid var(--teal);background:var(--light)}blockquote p{margin:0}
+@media print{@page{size:A4;margin:18mm 19mm 19mm}body{background:#fff;font-size:10.8pt;line-height:1.56;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}h2{font-size:15pt;margin-top:1.35em}h3{font-size:12pt}h2,h3{break-after:avoid}figure,tr,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}figure{margin:.9em 0}img{max-height:137mm}a{text-decoration:none}p,li{orphans:3;widows:3}}
+
+h1,h2,h3{font-family:"Tw Cen MT","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{font-family:"Bahnschrift","PingFang SC","Noto Sans CJK SC",sans-serif}
+figure img{max-height:580px} h2{scroll-margin:1em} .table-wrap th{white-space:normal}
+@media print{h2{break-before:page;border:0;margin:0 0 .4em;padding:0}h1{margin:0 0 .5em}
+figure img{max-height:94mm} .table-wrap th,.table-wrap td{padding:.3em .42em}main{max-width:none}
+p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
+</style></head><body><main><nav><a href="index.html">研究报告</a><a href="technical-report.pdf">PDF</a><a href="reproduce.html">复现与原始数据</a></nav><h1 id="88">8×8 显示阵列最低灰阶的角点与失配验证</h1>
+<p>2026 年 12 月 4 日 · Open MicroLED Driver ASIC · GF180MCU-D</p>
+<p>上一轮 R3 版图在典型工艺、27 °C 时，64 颗像素的最低码都合格，但最弱像素距离动态误差下限仅余 0.244 个百分点。本轮保持同一份 8×8 模拟宏版图、同一发光电气模型和同一帧长。最能说明设计改进的是编号 7102 的慢热弱样本。按全亮电流、最低码绝对电荷与相对本地稳态三项同时验收，结果如下。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>同一组器件，SS / 85 °C / 双电源 −5%</th>
+<th style="text-align: right;">64 颗最低码电荷范围</th>
+<th style="text-align: right;">三项同时达标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原时序，每次开八颗，参考 500 mV</td>
+<td style="text-align: right;">96.936–98.275 pC</td>
+<td style="text-align: right;">7/64</td>
+</tr>
+<tr>
+<td>每次开四颗，参考 500 mV</td>
+<td style="text-align: right;">97.773–99.107 pC</td>
+<td style="text-align: right;">63/64</td>
+</tr>
+<tr>
+<td>每次开四颗，参考调到 508 mV</td>
+<td style="text-align: right;">99.310–100.657 pC</td>
+<td style="text-align: right;"><strong>64/64</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>53 号像素是第二步唯一越限的像素。用首行八颗的平均电荷为全阵列选码，它从 97.773 pC 回到 99.310 pC。最后一次重跑重新测量了每组稳态电流，56 颗未参与校准的像素全部达标。<a href="mismatch.html">弱样本逐颗对照</a></p>
+<p><strong>固定设定的覆盖。</strong> 关闭随机失配，用每次四颗和固定 497 mV 对 31 个工艺、温度和电源组合完成整帧测试。每个工况下 64/64 颗三项全部达标，共 1,984 个像素工况。31 角全亮电流为 98.046–102.362 µA。快冷高压的精细第二帧最高达到 101.797 pC，距离 102 pC 上限只剩 <strong>0.203 pC</strong>。这一结果对应电阻典型值与固定 27 °C 的合成 LED。加入局部 MOS 失配后，应按上表方法另行检查。<a href="pvt.html">31 角逐项数据</a></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>观察量</th>
+<th>验收范围</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64 颗同时常亮，每颗稳态电流</td>
+<td>95–105 µA</td>
+<td>共用参考能否给各个位置提供所需电流</td>
+</tr>
+<tr>
+<td>最低非零码，每颗一帧支路电荷</td>
+<td>98–102 pC</td>
+<td>每颗一帧的实际电荷是否接近 100 pC</td>
+</tr>
+<tr>
+<td>短脉冲电荷相对本地稳态的偏差</td>
+<td>±2%</td>
+<td>栅极与参考建立得够不够快</td>
+</tr>
+</tbody>
+</table></div>
+<p>本地电荷基准取这颗像素与<strong>同一组其他像素</strong>保持导通时的直流电流，乘 1 µs。每次点亮数改变时重测这个分母。三项判据需同时满足。LED 的电气模型固定于 27 °C 以单独观察驱动器，结温引起的光效变化与光学灰阶仍待台架标定。<a href="../array8-active/display-layout.md">原有源版图与边界</a> · <a href="../array8-active/display-charge.md">上轮 64 颗电荷记录</a></p>
+<h2 id="_1">一．先找出误差发生在哪个环节</h2>
+<p>一帧有 256 个 1 µs 时隙。最低码每颗只开 1 µs。点亮时，局部选通 MOS 将共享偏置接到恒流管的栅极。开关需要给栅电容充电，也会扰动参考节点。若头几十纳秒的电流低于稳态，即使最后电流已恢复，一个短脉冲的积分仍会偏小。多个像素共享金属回流，源极相对参考地的抬升则改变了导通期间的栅源电压。</p>
+<p>为区分偏置扰动和金属压降，保留同一 R3 线网、同一全阵列开通命令，仅在 BIAS 端接入一个 10 nF 理想实验电容。典型角下，BIAS 下陷从 1.340 V 缩小到 1.39 mV。像素 27 达到本地稳态电流 90% 的时间从 214.94 ns 缩为 11.24 ns，单脉冲电荷从 87.263 pC 升至 99.317 pC。这个对照说明，偏置端瞬态本身足以解释大部分脉冲损失。本轮实际采用的时序修改通过分开接通栅极降低瞬态负载。<a href="../../../evidence/array8-scale/bias.json">电路对照及原生读数</a></p>
+<p>慢工艺、85 °C、3.135 V 逻辑电源和 4.75 V LED 电源下，原每行八颗同时开启的末行短窗给出 98.149–98.255 pC，但相对本地基准低 2.016%–2.022%。固定 100 pC 的检查仍通过，单看这个量会遗漏失效。在这个相同的慢热角，原八颗时序的完整第二帧 64/64 通过，最差本地误差为 −1.980%，仅余约 0.020 个百分点。短窗与重复帧的前序负载不同，最终判定取整帧。混合角 SF、85 °C、低压时，旧时序完整第二帧的绝对电荷 64/64 合格，而本地误差为 −2.028% 至 −2.012%，0/64 合格。四颗错相并把 VSET 调到 497 mV 后，电荷回到 98.855–99.042 pC，两项均为 64/64。<a href="pvt.html">角点和原生波形</a></p>
+<figure><img src="../array8-active/display-circuit.png" alt="共享参考端 BIAS、选通与钳位 MOS、输出管及 LED 电流回路"><figcaption>沿电路图找两个位置。参考端 VSET 决定稳态电流，像素选通管 MN_PASS 决定这一电流能多快建立。二者可独立改变最低码电荷。</figcaption></figure>
+
+<h2 id="1-mhz">二．用原来的 1 MHz 时钟减少同时开通的像素数</h2>
+<p>原时序在每帧的第 0、32、64 等时隙依次开启八行。修改后保留每行前四列的原起点，把后四列整体延后 16 个时隙。全屏最低码下，每 16 µs 开四颗，每颗仍开 1 µs，帧长仍是 256 µs。模拟宏使用与上轮相同的 GDS 与寄生网表，这一修改落在数字 PWM 相位分配上。实际启用本报告设置时，RTL 实例同时指定 <code>ROW_STAGGER=1</code> 和 <code>SPLIT_ROW=1</code>。两个参数的默认值均为 0，显式指定可重现实验时序。</p>
+<p>在快工艺、−40 °C、双电源 +5% 且 VSET = 500 mV 时，每次开四颗后相对误差 64/64 合格，但完整一帧的绝对电荷达到 102.118–102.407 pC，0/64 合格。每行八颗模式在此角实测第二帧为 101.132–101.504 pC。时序与参考电压因此要分别调试。</p>
+<p>调度错相能降低重复最低码的并发数。在全黑到全亮的图像跳变中，整帧数据仍在同一边界提交，多达 64 路可以同时开通。数字测试需要同时覆盖这类真实图像更新和稳定低灰阶。面积数据来自相同 GF180 标准单元库的综合映射，数字模块放置、时钟树、布线和时序收敛仍待验证。<a href="scale.html">并发负载、RTL 与综合</a></p>
+<figure><img src="row-bank-comparison.png" alt="8颗或4颗同时开通的原生波形与最低码误差"><figcaption>同一颗典型工艺阵列，逐行与半行错相的第二帧。左图显示 64 颗的局部误差，右图放大同一开通时刻的总支路电流。</figcaption></figure>
+
+<h2 id="_2">三．局部失配为什么需要另测</h2>
+<p>工艺角会整体改变许多器件的特性。局部失配使同一块硅上的两只同尺寸 MOS 各自带有不同的阈值与迁移率偏移。共享参考可以纠正部分全局偏差，无法从一个监视支路直接看出某一颗像素的独立偏移。</p>
+<p>典型角的 16 个失配样本中，1,024 个全亮电流均在 98.636–102.821 µA。取其中最低电流样本 7102，在慢热低压下重跑原每行八颗的完整第二帧，电荷降到 96.936–98.275 pC。局部建立误差仍有 64/64 合格，绝对电荷却只有 7/64 合格。这和无失配末行短窗的失败表现不同，也解释了为什么要对同一颗像素同时检查绝对电荷和相对建立误差。</p>
+<p>本轮从 GF180 模型读回各只输出管实际使用的失配参数。先用相同种子再跑一次，再关闭失配并更换种子。这样的对照可以区分真实的器件离散、仿真噪声与求解器启动到错误工作点的情况。同一弱样本保持每行八颗，只把最低码脉宽加 20 ns，整帧电荷恢复至 98.912–100.279 pC，64/64 两项合格。原无失配典型角在相同加宽量下已有像素超过绝对上限，因而这项补偿需要按工况选择。<a href="mismatch.html">按种子、位置与失效条件查看</a></p>
+<figure><img src="mismatch-threshold.png" alt="局部 MOS 阈值偏移与相同位置的全亮电流离散"><figcaption>从网表中读取每颗输出管的实际模型偏移，再对照同一位置的电流偏离。统计以虚拟芯片为样本，单块内的 64 颗像素共享参考和金属。</figcaption></figure>
+
+<h2 id="_3">四．在同一组失配器件上改变温度与供电</h2>
+<p>联合实验保持全部 359 只 MOS 和第三版提取线网。对于同一随机种子，用同一组器件变化重复八颗、四颗两种开通方式。独立编号的样本保留给整帧复测。此外改变 5 V LED 电源和 3.3 V 逻辑电源的相对方向，区分两条电源共同波动和相反波动。</p>
+<p>若分组已经恢复局部建立速度，但像素绝对电荷整体偏高或偏低，现有外部 VSET 端提供一个可调的电流设定。一次校准先用第一行八颗的平均电荷选定整块参考码，然后冻结设定，观察其余位置。台架对独立支路仍逐颗判定。能否靠一个总供电电流探针得到训练用平均值，可在典型角的同一份波形中，对阵列供电探针和 64 个支路分别积分，按电荷守恒交叉核验。<a href="joint.html">联合工况、测量方法与边界</a></p>
+<p>独立样本 8111 的整帧给出不同的调节需求。慢热低压在 500 mV 已有 64/64 合格，调到 504 mV 后电荷为 99.339–100.600 pC。快冷高压在 500 mV 只有 13/64 合格，最大电荷 103.303 pC。调到 489 mV 后 64/64 合格，范围 99.116–101.018 pC。参考码由各自工况下的首行确定。若产品只允许出厂写入一个永久不变的码，仍需按这一约束重新验证。</p>
+<figure><img src="joint-charge.png" alt="冻结首行校准设定后，慢热和快冷工况下64颗像素的最低码电荷"><figcaption>两端温压使用同一个预留种子。图中同时给出固定参考和按首行平均选码后的结果。</figcaption></figure>
+
+<p>冷启动另有一项实际失败。SS、−40 °C、低压从零储能起步，按原八颗时序在 16 µs 发出首码，末行 0/8 满足局部精度。等到 32 µs 后发出同一码，监视电流已到 98.891 µA，末行 8/8 合格。这一延时只在该工况验证。上电使能仍需实测最坏建立时间。<a href="pvt.html">启动配对试验</a></p>
+<p><a href="reproduce.html">恢复本轮数据与重跑实验</a></p>
+<h2 id="88_1">五．下一步在 8×8 上验证什么</h2>
+<p>工程上可以保留两项设计选择。第一项是以四颗为一组安排最低码的边沿，保持 1 MHz 时隙时钟和 256 µs 帧长。第二项是保留共享参考的可调入口。首行可用于选择参考设定，但最终验收应扫描全部 64 颗。第 53 颗的例子表明，校准组或阵列平均值本身无法检出最差位置。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表"><table>
+<thead>
+<tr>
+<th>仍可能消耗的余量</th>
+<th>在同一 8×8 上的下一项实验证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参考端输出误差、噪声和温漂</td>
+<td>用有限精度的 DAC、电流检测和设定电阻替换台架电压源。在实测最紧端验证上下相邻参考码，保留每颗绝对电荷</td>
+</tr>
+<tr>
+<td>第一次点亮与帧间图像跳变</td>
+<td>监视共享参考的建立，重放从全黑切全亮和不同灰阶图案。分别记录首码、重复帧、关断和恢复</td>
+</tr>
+<tr>
+<td>电气电荷与真实出光量的差距</td>
+<td>保持同一脉冲，用电流探针和有标定的光电接收器同步积分，测 LED 批内差别、温度依赖和测量噪声</td>
+</tr>
+</tbody>
+</table></div>
+<p>本轮实际复用的是原模拟版图、提取网络和全亮电流精度要求。未来迁移到其他阵列规模时，可以沿用“逐颗积分、同组合稳态归一化、校准与验收像素分开”的方法。并发电容、金属压降、参考扇出和像素离散需要在新的版图上重新提取和测量。</p>
+<figure><img src="../array8-active/active-gds.png" alt="本轮使用的R3整阵列GDS和一颗有源像素的器件放大图"><figcaption>本阶段所有 MOS 与片内金属来自上阶段 R3 版图。面积 805 × 648 µm，五层金属。新增数字错相逻辑已经过 RTL 和综合验证。数字物理实现、板级参考硬件与真实光学负载分别需要自己的验收数据。</figcaption></figure></main></body></html>

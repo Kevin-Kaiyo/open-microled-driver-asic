@@ -24,7 +24,7 @@ p{margin-bottom:.55em} figure{margin:.5em 0} main{padding:0}}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage', choices=('array8-first','array8-active'), default='array8-first')
+    parser.add_argument('--stage', choices=('array8-first','array8-active','array8-corners'), default='array8-first')
     doc=ROOT/'docs/research'/parser.parse_args().stage
     sources=sorted(doc.glob('*.md'))
     translated={p.name:('index.html' if p.name=='README.md' else p.with_suffix('.html').name) for p in sources}
